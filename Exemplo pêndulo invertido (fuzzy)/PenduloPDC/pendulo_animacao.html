@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pêndulo invertido — controle PDC</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2433; --muted: #6b7385;
+    --line: #dfe3ea; --cart: #2f3b52; --rod: #d9822b; --ref: #2f6fde;
+    --dist: #d64545; --ok: #2e9d5b; --bad: #d64545; --theta: #8a4fd8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #app { display: grid; height: 100%; padding: 10px; gap: 10px;
+    grid-template-columns: 1fr 290px; grid-template-rows: auto 1fr 210px; }
+  header { grid-column: 1 / 3; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  .chip { padding: 2px 9px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); }
+  .chip.on { color: var(--ok); border-color: #bfe3cd; background: #eef8f2; }
+  .chip.prev { color: #9a6a12; border-color: #f0dcae; background: #fdf6e6; }
+  header .sp { flex: 1; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; position: relative; min-height: 0; }
+  #cena { grid-column: 1; grid-row: 2; cursor: crosshair; }
+  #graficos { grid-column: 1; grid-row: 3; }
+  #lado { grid-column: 2; grid-row: 2 / 4; padding: 12px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .dica { position: absolute; left: 12px; top: 8px; color: var(--muted); font-size: 12px; pointer-events: none; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 2px 0; }
+  td.v { text-align: right; font-weight: 600; }
+  .omega { padding: 7px 10px; border-radius: 8px; font-weight: 600; text-align: center; }
+  .omega.ok { background: #eef8f2; color: var(--ok); }
+  .omega.bad { background: #fdeeee; color: var(--bad); }
+  #barras { height: 120px; }
+  label.lin { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  input[type=range] { width: 100%; }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button:hover { background: #f0f2f6; }
+  .nota { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Pêndulo invertido sobre carrinho — controle PDC</h1>
+    <span id="modo" class="chip">aguardando o MATLAB…</span>
+    <span class="sp"></span>
+    <span class="chip" id="tempo">t = 0,00 s</span>
+    <button id="btnPausa">Pausar</button>
+  </header>
+
+  <div id="cena" class="card">
+    <canvas id="cv"></canvas>
+    <div class="dica">Mova o mouse sobre o trilho para definir a referência · clique para aplicar um empurrão (do ponto clicado para o carrinho)</div>
+  </div>
+
+  <div id="graficos" class="card"><canvas id="gr"></canvas></div>
+
+  <aside id="lado" class="card">
+    <div>
+      <h2>Estados</h2>
+      <table>
+        <tr><td>posição x</td><td class="v" id="vx">—</td></tr>
+        <tr><td>referência</td><td class="v" id="vr">—</td></tr>
+        <tr><td>velocidade ẋ</td><td class="v" id="vv">—</td></tr>
+        <tr><td>ângulo θ</td><td class="v" id="vt">—</td></tr>
+        <tr><td>velocidade θ̇</td><td class="v" id="vw">—</td></tr>
+        <tr><td>força u</td><td class="v" id="vu">—</td></tr>
+        <tr><td>distúrbio d</td><td class="v" id="vd">—</td></tr>
+      </table>
+    </div>
+    <div id="omega" class="omega ok">x ∈ Ω (modelo TS exato)</div>
+    <div>
+      <h2>Pertinências h<sub>i</sub>(x)</h2>
+      <canvas id="barras"></canvas>
+      <div class="nota" id="hmax"></div>
+    </div>
+    <div>
+      <label class="lin"><span>Amplitude do empurrão</span><b id="ampTxt">10 N</b></label>
+      <input id="amp" type="range" min="0" max="40" step="1" value="10">
+      <div class="nota" id="pulsoTxt">Pulso de força de 0,10 s no carrinho.</div>
+    </div>
+    <div class="nota" id="rodape"></div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- estado
+const cfg = { l: 0.3, thMax: Math.PI/3, wMax: 5, refMax: 1.5, Tpulso: 0.1 };
+const S = { t: 0, x: [0, 0, 0.1, 0], u: 0, d: 0, ref: 0, h: new Array(16).fill(0) };
+let conectado = false, previa = false, pausado = false, comp = null;
+let refMouse = 0, ultimoEnvio = 0, cliques = [];
+const hist = [];                         // {t, x, ref, th, u}
+const JANELA = 10;                       // s exibidos nos gráficos
+
+const $ = id => document.getElementById(id);
+const fmt = (v, n = 2) => v.toFixed(n).replace('.', ',').replace('-', '−');
+
+// ---------------------------------------------------------------- MATLAB (uihtml)
+function setup(htmlComponent) {
+  comp = htmlComponent; conectado = true; previa = false;
+  $('modo').textContent = 'conectado ao Simulink'; $('modo').className = 'chip on';
+  $('rodape').textContent = 'Controle PDC calculado no Simulink com os ganhos K{i} do workspace.';
+  comp.addEventListener('config', e => { Object.assign(cfg, e.Data); hist.length = 0; atualizarTextos(); });
+  comp.addEventListener('estado', e => receberEstado(e.Data));
+  comp.addEventListener('status', e => { pausado = !!e.Data.pausado; $('btnPausa').textContent = pausado ? 'Continuar' : 'Pausar'; });
+  comp.sendEventToMATLAB('pronto', { ok: 1 });
+}
+window.setup = setup;
+
+function receberEstado(D) {
+  S.t = +D.t; S.x = [].concat(D.x).map(Number); S.u = +D.u; S.d = +D.d; S.ref = +D.ref;
+  S.h = [].concat(D.h).map(Number);
+  if (hist.length && S.t < hist[hist.length - 1].t) hist.length = 0;
+  hist.push({ t: S.t, x: S.x[0], ref: S.ref, th: S.x[2], u: S.u });
+  while (hist.length && hist[0].t < S.t - JANELA) hist.shift();
+}
+
+function enviar(nome, dado) { if (conectado && comp) comp.sendEventToMATLAB(nome, dado); }
+
+// ---------------------------------------------------------------- pré-visualização no navegador
+// Usada só quando a página é aberta fora do MATLAB: simula o modelo não linear
+// com um LQR local apenas para mostrar a animação.
+const P = { M: 0.5, m: 0.2, b: 0.1, l: 0.3, I: 0.006, g: 9.81 };
+const K_LQR = [-20.0, -16.55, -68.33, -13.63];   // u = -K (x - xref)
+const pv = { x: [0, 0, 0.1, 0], xf: 0, tau: 0.3, pulso: [0, -1], t: 0 };
+
+function f(x, F) {
+  const { M, m, b, l, I, g } = P, J = I + m*l*l;
+  const s = Math.sin(x[2]), c = Math.cos(x[2]);
+  const D = (M + m)*J - (m*l*c)**2, Fe = F - b*x[1] + m*l*x[3]*x[3]*s;
+  return [x[1], (J*Fe - m*m*l*l*g*s*c)/D, x[3], ((M + m)*m*g*l*s - m*l*c*Fe)/D];
+}
+function pertinencias(x) {
+  const { M, m, l, I } = P, J = I + m*l*l, th = cfg.thMax, w = cfg.wMax;
+  const lim = [[1/((M+m)*J - (m*l*Math.cos(th))**2), 1/((M+m)*J - (m*l)**2)],
+               [Math.cos(th), 1], [Math.sin(th)/th, 1], [-w*Math.sin(th), w*Math.sin(th)]];
+  const x3 = x[2], x4 = x[3];
+  const eta = [1/((M+m)*J - (m*l*Math.cos(x3))**2), Math.cos(x3),
+               Math.abs(x3) < 1e-6 ? 1 - x3*x3/6 : Math.sin(x3)/x3, x4*Math.sin(x3)];
+  const w1 = eta.map((e, j) => (Math.min(Math.max(e, lim[j][0]), lim[j][1]) - lim[j][0])/(lim[j][1] - lim[j][0]));
+  const h = [];
+  for (let i = 0; i < 16; i++) {
+    let hi = 1;
+    for (let j = 0; j < 4; j++) hi *= ((i >> (3 - j)) & 1) ? w1[j] : 1 - w1[j];
+    h.push(hi);
+  }
+  return h;
+}
+function passoPrevia(dtReal) {
+  const dt = 1e-3, n = Math.round(Math.min(dtReal, 0.05)/dt);
+  for (let k = 0; k < n; k++) {
+    const x = pv.x;
+    if (cliques.length) { pv.pulso = [cliques.pop(), pv.t + cfg.Tpulso]; cliques = []; }
+    const d = pv.t < pv.pulso[1] ? pv.pulso[0] : 0;
+    pv.xf += dt*(refMouse - pv.xf)/pv.tau;
+    const e = [x[0] - pv.xf, x[1], x[2], x[3]];
+    let u = -(K_LQR[0]*e[0] + K_LQR[1]*e[1] + K_LQR[2]*e[2] + K_LQR[3]*e[3]);
+    u = Math.max(-50, Math.min(50, u));
+    const F = u + d;
+    const k1 = f(x, F), k2 = f(x.map((v, i) => v + dt/2*k1[i]), F),
+          k3 = f(x.map((v, i) => v + dt/2*k2[i]), F), k4 = f(x.map((v, i) => v + dt*k3[i]), F);
+    pv.x = x.map((v, i) => v + dt/6*(k1[i] + 2*k2[i] + 2*k3[i] + k4[i]));
+    pv.t += dt; S.u = u; S.d = d;
+  }
+  S.t = pv.t; S.x = pv.x.slice(); S.ref = refMouse; S.h = pertinencias(pv.x);
+  hist.push({ t: S.t, x: S.x[0], ref: S.ref, th: S.x[2], u: S.u });
+  while (hist.length && hist[0].t < S.t - JANELA) hist.shift();
+}
+setTimeout(() => {
+  if (!conectado) {
+    previa = true;
+    $('modo').textContent = 'pré-visualização no navegador (LQR local)'; $('modo').className = 'chip prev';
+    $('rodape').textContent = 'Fora do MATLAB a página simula o pêndulo com um LQR local só para pré-visualização. No MATLAB, o controle é o PDC do Simulink.';
+  }
+}, 1500);
+
+// ---------------------------------------------------------------- canvas utilitário
+function ajustar(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const W = Math.max(1, Math.round(r.width*dpr)), H = Math.max(1, Math.round(r.height*dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { c, w: r.width, h: r.height };
+}
+const cv = $('cv'), gr = $('gr'), br = $('barras');
+
+// geometria da cena: mundo [m] -> tela [px]
+function geo(w, h) {
+  const xm = cfg.refMax + 0.45;               // meia largura visível do trilho
+  const esc = Math.min((w - 40)/(2*xm), (h - 70)/(2*cfg.l*2 + 0.35));
+  return { esc, x0: w/2, yT: h - 55, xm };
+}
+const mundoParaTela = (G, X) => G.x0 + X*G.esc;
+const telaParaMundo = (G, px) => (px - G.x0)/G.esc;
+
+// ---------------------------------------------------------------- interação
+let G = null, ondas = [];
+cv.addEventListener('mousemove', ev => {
+  if (!G) return;
+  const r = cv.getBoundingClientRect();
+  refMouse = Math.max(-cfg.refMax, Math.min(cfg.refMax, telaParaMundo(G, ev.clientX - r.left)));
+  const agora = performance.now();
+  if (agora - ultimoEnvio > 20) { enviar('mouse', { ref: refMouse }); ultimoEnvio = agora; }
+});
+cv.addEventListener('mouseleave', () => enviar('mouse', { ref: refMouse }));
+cv.addEventListener('mousedown', ev => {
+  if (!G) return;
+  const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+  const xc = mundoParaTela(G, S.x[0]);
+  const sinal = px <= xc ? 1 : -1;                 // do ponto clicado para o carrinho
+  const forca = sinal*Number($('amp').value);
+  if (previa) cliques.push(forca); else enviar('clique', { forca });
+  ondas.push({ px, py, t0: performance.now(), sinal });
+});
+$('amp').addEventListener('input', () => { $('ampTxt').textContent = $('amp').value + ' N'; });
+$('btnPausa').addEventListener('click', () => {
+  if (previa) { pausado = !pausado; $('btnPausa').textContent = pausado ? 'Continuar' : 'Pausar'; }
+  else enviar('pausa', {});
+});
+function atualizarTextos() {
+  $('pulsoTxt').textContent = 'Pulso de força de ' + fmt(cfg.Tpulso) + ' s no carrinho.';
+}
+
+// ---------------------------------------------------------------- desenho
+function seta(c, x1, y1, x2, y2, cor, larg) {
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 9 + larg;
+  c.strokeStyle = c.fillStyle = cor; c.lineWidth = larg; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - Math.cos(a)*L*0.6, y2 - Math.sin(a)*L*0.6); c.stroke();
+  c.beginPath(); c.moveTo(x2, y2);
+  c.lineTo(x2 - L*Math.cos(a - 0.45), y2 - L*Math.sin(a - 0.45));
+  c.lineTo(x2 - L*Math.cos(a + 0.45), y2 - L*Math.sin(a + 0.45)); c.closePath(); c.fill();
+}
+
+function desenharCena() {
+  const { c, w, h } = ajustar(cv);
+  G = geo(w, h);
+  const { esc, yT, xm } = G;
+  c.clearRect(0, 0, w, h);
+
+  // trilho e escala
+  const xa = mundoParaTela(G, -xm), xb = mundoParaTela(G, xm);
+  c.fillStyle = '#e9ecf1'; c.fillRect(xa, yT, xb - xa, 6);
+  c.fillStyle = '#9aa3b2'; c.font = '11px system-ui'; c.textAlign = 'center';
+  for (let X = -Math.floor(xm*2)/2; X <= xm + 1e-9; X += 0.5) {
+    const px = mundoParaTela(G, X);
+    c.fillRect(px - 0.5, yT + 6, 1, Number.isInteger(X) ? 8 : 4);
+    if (Number.isInteger(X)) c.fillText(fmt(X, 0) + ' m', px, yT + 26);
+  }
+  // faixa permitida para a referência
+  c.fillStyle = 'rgba(47,111,222,0.08)';
+  c.fillRect(mundoParaTela(G, -cfg.refMax), yT - 2, 2*cfg.refMax*esc, 10);
+
+  // referência do mouse
+  const pr = mundoParaTela(G, refMouse);
+  c.strokeStyle = 'rgba(47,111,222,0.55)'; c.setLineDash([5, 5]); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(pr, 18); c.lineTo(pr, yT); c.stroke(); c.setLineDash([]);
+  c.fillStyle = var_('--ref');
+  c.beginPath(); c.moveTo(pr, yT + 8); c.lineTo(pr - 7, yT + 19); c.lineTo(pr + 7, yT + 19); c.closePath(); c.fill();
+
+  // carrinho
+  const xc = mundoParaTela(G, S.x[0]);
+  const cw = Math.max(46, 0.32*esc), ch = Math.max(22, 0.14*esc), rr = Math.max(6, ch*0.32);
+  const yc = yT - rr*2 - ch;                         // topo do carrinho
+  c.fillStyle = var_('--cart');
+  roundRect(c, xc - cw/2, yc, cw, ch, 5); c.fill();
+  c.fillStyle = '#4a5878';
+  for (const s of [-1, 1]) { c.beginPath(); c.arc(xc + s*cw*0.3, yT - rr, rr, 0, 2*Math.PI); c.fill(); }
+
+  // setor do domínio Omega (|theta| <= thMax)
+  const yp = yc + 2, Lh = 2*cfg.l*esc;
+  const dentro = Math.abs(S.x[2]) <= cfg.thMax && Math.abs(S.x[3]) <= cfg.wMax;
+  c.fillStyle = dentro ? 'rgba(46,157,91,0.08)' : 'rgba(214,69,69,0.10)';
+  c.beginPath(); c.moveTo(xc, yp);
+  c.arc(xc, yp, Lh*1.12, -Math.PI/2 - cfg.thMax, -Math.PI/2 + cfg.thMax); c.closePath(); c.fill();
+
+  // haste (theta medido da vertical para cima, positivo no sentido horário na tela)
+  const th = S.x[2];
+  const xh = xc + Lh*Math.sin(th), yh = yp - Lh*Math.cos(th);
+  c.strokeStyle = dentro ? var_('--rod') : var_('--bad'); c.lineWidth = 7; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(xc, yp); c.lineTo(xh, yh); c.stroke();
+  c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(xh, yh, 8, 0, 2*Math.PI); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(xc, yp, 4, 0, 2*Math.PI); c.fill();
+
+  // força de controle e distúrbio
+  const yF = yc + ch/2;
+  if (Math.abs(S.u) > 0.05) {
+    const L = Math.max(-1, Math.min(1, S.u/20))*70;
+    const x1 = S.u > 0 ? xc - cw/2 - 4 - Math.abs(L) : xc + cw/2 + 4 + Math.abs(L);
+    seta(c, x1, yF, x1 + L, yF, 'rgba(47,59,82,0.45)', 3);
+  }
+  if (Math.abs(S.d) > 1e-9) {
+    const L = Math.sign(S.d)*(30 + Math.min(1, Math.abs(S.d)/40)*60);
+    const x2 = S.d > 0 ? xc - cw/2 - 6 : xc + cw/2 + 6;
+    seta(c, x2 - L, yF - ch*0.9, x2, yF - ch*0.9, var_('--dist'), 5);
+  }
+
+  // ondas de clique
+  const agora = performance.now();
+  ondas = ondas.filter(o => agora - o.t0 < 500);
+  for (const o of ondas) {
+    const a = (agora - o.t0)/500;
+    c.strokeStyle = `rgba(214,69,69,${0.7*(1 - a)})`; c.lineWidth = 2;
+    c.beginPath(); c.arc(o.px, o.py, 6 + 24*a, 0, 2*Math.PI); c.stroke();
+  }
+  return dentro;
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+const cssCache = {};
+function var_(n) { return cssCache[n] || (cssCache[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
+
+function desenharGraficos() {
+  const { c, w, h } = ajustar(gr);
+  c.clearRect(0, 0, w, h);
+  const pad = { l: 46, r: 12, t: 22, b: 22 }, gap = 26;
+  const hh = (h - pad.t - pad.b - gap)/2;
+  const t1 = hist.length ? hist[hist.length - 1].t : 0, t0 = Math.max(0, t1 - JANELA);
+  const tx = t => pad.l + (t - t0)/JANELA*(w - pad.l - pad.r);
+  const lim = cfg.refMax + 0.4, thLim = cfg.thMax*180/Math.PI;
+  const paineis = [
+    { y: pad.t, titulo: 'Posição [m]', min: -lim, max: lim,
+      series: [{ k: 'ref', cor: var_('--ref'), tr: true, nome: 'referência' }, { k: 'x', cor: var_('--cart'), nome: 'x' }] },
+    { y: pad.t + hh + gap, titulo: 'Ângulo θ [graus]', min: -thLim, max: thLim, fx: v => v*180/Math.PI,
+      series: [{ k: 'th', cor: var_('--theta'), nome: 'θ' }] }
+  ];
+  c.font = '11px system-ui';
+  for (const p of paineis) {
+    const ty = v => p.y + hh - (v - p.min)/(p.max - p.min)*hh;
+    c.fillStyle = '#fafbfc'; c.fillRect(pad.l, p.y, w - pad.l - pad.r, hh);
+    c.strokeStyle = var_('--line'); c.lineWidth = 1;
+    c.beginPath(); c.moveTo(pad.l, ty(0)); c.lineTo(w - pad.r, ty(0)); c.stroke();
+    c.fillStyle = var_('--muted'); c.textAlign = 'right';
+    c.fillText(fmt(p.max, p.max > 5 ? 0 : 1), pad.l - 6, p.y + 9);
+    c.fillText(fmt(p.min, p.max > 5 ? 0 : 1), pad.l - 6, p.y + hh);
+    c.fillText('0', pad.l - 6, ty(0) + 4);
+    c.textAlign = 'left'; c.fillStyle = var_('--ink'); c.fillText(p.titulo, pad.l, p.y - 6);
+    let xl = pad.l + 110;
+    for (const s of p.series) {
+      c.fillStyle = s.cor; c.fillRect(xl, p.y - 12, 14, 3); c.fillStyle = var_('--muted');
+      c.fillText(s.nome, xl + 18, p.y - 6); xl += 30 + c.measureText(s.nome).width;
+      c.strokeStyle = s.cor; c.lineWidth = s.tr ? 1.5 : 2; c.setLineDash(s.tr ? [5, 4] : []);
+      c.beginPath();
+      hist.forEach((q, i) => {
+        let v = p.fx ? p.fx(q[s.k]) : q[s.k];
+        v = Math.max(p.min, Math.min(p.max, v));
+        i ? c.lineTo(tx(q.t), ty(v)) : c.moveTo(tx(q.t), ty(v));
+      });
+      c.stroke(); c.setLineDash([]);
+    }
+  }
+  c.fillStyle = var_('--muted'); c.textAlign = 'center';
+  for (let k = Math.ceil(t0); k <= t1; k++) c.fillText(k + ' s', tx(k), h - 6);
+}
+
+function desenharBarras() {
+  const { c, w, h } = ajustar(br);
+  c.clearRect(0, 0, w, h);
+  const n = 16, bw = w/n, base = h - 16;
+  let im = 0;
+  S.h.forEach((v, i) => { if (v > S.h[im]) im = i; });
+  for (let i = 0; i < n; i++) {
+    const v = S.h[i] || 0, bh = v*(base - 4);
+    c.fillStyle = i === im ? var_('--ref') : '#b9c6dd';
+    c.fillRect(i*bw + 2, base - bh, bw - 4, bh);
+    c.fillStyle = var_('--muted'); c.font = '10px system-ui'; c.textAlign = 'center';
+    c.fillText(String(i + 1), i*bw + bw/2, h - 3);
+  }
+  c.strokeStyle = var_('--line'); c.beginPath(); c.moveTo(0, base + 0.5); c.lineTo(w, base + 0.5); c.stroke();
+  $('hmax').textContent = 'Regra dominante: ' + (im + 1) + ' (h = ' + fmt(S.h[im] || 0) + ')';
+}
+
+function atualizarPainel(dentro) {
+  $('vx').textContent = fmt(S.x[0]) + ' m';
+  $('vr').textContent = fmt(S.ref) + ' m';
+  $('vv').textContent = fmt(S.x[1]) + ' m/s';
+  $('vt').textContent = fmt(S.x[2]*180/Math.PI, 1) + '°';
+  $('vw').textContent = fmt(S.x[3]) + ' rad/s';
+  $('vu').textContent = fmt(S.u, 1) + ' N';
+  $('vd').textContent = fmt(S.d, 1) + ' N';
+  $('tempo').textContent = 't = ' + fmt(S.t) + ' s';
+  const om = $('omega');
+  om.className = 'omega ' + (dentro ? 'ok' : 'bad');
+  om.textContent = dentro ? 'x ∈ Ω (modelo TS exato)' : 'x ∉ Ω — fora do domínio do modelo TS';
+}
+
+// ---------------------------------------------------------------- laço de desenho
+let tAnt = performance.now();
+function quadro(agora) {
+  const dt = (agora - tAnt)/1000; tAnt = agora;
+  if (previa && !pausado) passoPrevia(dt);
+  const dentro = desenharCena();
+  desenharGraficos();
+  desenharBarras();
+  atualizarPainel(dentro);
+  requestAnimationFrame(quadro);
+}
+atualizarTextos();
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>
