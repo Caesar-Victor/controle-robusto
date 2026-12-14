@@ -1,116 +1,96 @@
 clear; clc;
-yalmip('clear');
 
-% 1. Parâmetros físicos
-m = 8;
-r = 0.019;
-L = 0.75 / 2;
-d = 0.037;
+%% 1. Parametros da Tabela 1 do artigo
+m  = 8;  r = 0.019;  L = 0.75/2;  d = 0.037;
 J0 = 0.015;
-J_tot = J0 + m * d^2;
+alpha      = 2;
+gammaPaper = 0.2039;
+thetaV1    = 0;
+thetaV2    = 2*pi;
 
-gamma = 0.2039;
-alpha = 2;
+m11 = (m*r^2)/4 + (J0*r^2)/(4*L^2);
+m12 = (m*r^2)/4 - (J0*r^2)/(4*L^2);
+M1  = [m11 m12; m12 m11];
 
-% Convenção do controle
-useNegativeFeedback = true;   % true => u = -Kx
+jr  = d*r/(2*L);
+Jac = @(th) [ (r/2)*cos(th)+jr*sin(th), (r/2)*cos(th)-jr*sin(th);
+              (r/2)*sin(th)-jr*cos(th), (r/2)*sin(th)+jr*cos(th) ];
+Bfun = @(th) [zeros(2); Jac(th)/M1];
 
-% 2. Matriz de inércia nas rodas
-m11 = (m * r^2) / 4 + (J_tot * r^2) / (4 * L^2);
-m12 = (m * r^2) / 4 - (J_tot * r^2) / (4 * L^2);
-M1 = [m11, m12;
-      m12, m11];
+% dtheta = 1 -> dJ*inv(J) = -F
+F = [0 1; -1 0];
+A = [-eye(2),    eye(2);
+      F-eye(2), -F+eye(2)];
 
-calc_M2_inv = @(th) [ (r/2)*cos(th) + (d*r/(2*L))*sin(th), (r/2)*cos(th) - (d*r/(2*L))*sin(th);
-                      (r/2)*sin(th) - (d*r/(2*L))*cos(th), (r/2)*sin(th) + (d*r/(2*L))*cos(th) ] / M1;
+B1 = Bfun(thetaV1);
+B2 = Bfun(thetaV2);
+Bw = [zeros(2); eye(2)];
+Cz = [eye(2), zeros(2)];
 
-% 3. Sistema
-F = [0, 1; -1, 0];
-A = [-eye(2),       eye(2);
-     F - eye(2), -F + eye(2)];
+%% 2. Formulacao das LMIs (Eq. 27 do artigo) via Robust Control Toolbox
+setlmis([]);
+X  = lmivar(1, [4 1]);   % Matriz simetrica 4x4
+H1 = lmivar(2, [2 4]);   % W1 = K1 * X
+H2 = lmivar(2, [2 4]);   % W2 = K2 * X
 
-thetaV1 = 0;
-thetaV2 = pi/3;   % ajuste para o vértice exato do artigo, se for diferente
+B_verts = {B1, B2};
+H_verts = {H1, H2};
 
-B1 = [zeros(2,2); calc_M2_inv(thetaV1)];
-B2 = [zeros(2,2); calc_M2_inv(thetaV2)];
-
-Bw = [zeros(2,2); eye(2)];
-Cz = [eye(2), zeros(2,2)];
-
-% 4. Variáveis LMI
-X  = sdpvar(4, 4, 'symmetric');
-H1 = sdpvar(2, 4, 'full');
-H2 = sdpvar(2, 4, 'full');
-
-epsLMI = 1e-6;
-
-Restricoes = [
-    0.05 * eye(4) <= X <= 50 * eye(4), ...
-    -500 <= H1 <= 500, ...
-    -500 <= H2 <= 500, ...
-    A*X + B1*H1 + (A*X + B1*H1)' + 2*alpha*X <= -epsLMI*eye(4), ...
-    A*X + B2*H2 + (A*X + B2*H2)' + 2*alpha*X <= -epsLMI*eye(4), ...
-    [A*X + B1*H1 + (A*X + B1*H1)',  Bw,           X*Cz';
-     Bw',                          -gamma*eye(2), zeros(2,2);
-     Cz*X,                          zeros(2,2),  -gamma*eye(2)] <= -epsLMI*eye(8), ...
-    [A*X + B2*H2 + (A*X + B2*H2)',  Bw,           X*Cz';
-     Bw',                          -gamma*eye(2), zeros(2,2);
-     Cz*X,                          zeros(2,2),  -gamma*eye(2)] <= -epsLMI*eye(8)
-];
-
-opcoes = sdpsettings('solver', 'sedumi', 'verbose', 0);
-sol = optimize(Restricoes, [], opcoes);
-
-if sol.problem ~= 0
-    disp('Status:');
-    disp(sol.info);
-else
-    X_val = value(X);
-
-    if useNegativeFeedback
-        K1 = -value(H1) / X_val;
-        K2 = -value(H2) / X_val;
-    else
-        K1 = value(H1) / X_val;
-        K2 = value(H2) / X_val;
-    end
-
-    disp('--- K1 calculado ---'); disp(K1);
-    disp('--- K2 calculado ---'); disp(K2);
-
-    if useNegativeFeedback
-        disp('--- Polos Vértice 1 ---'); disp(eig(A - B1*K1));
-        disp('--- Polos Vértice 2 ---'); disp(eig(A - B2*K2));
-    else
-        disp('--- Polos Vértice 1 ---'); disp(eig(A + B1*K1));
-        disp('--- Polos Vértice 2 ---'); disp(eig(A + B2*K2));
-    end
-
-    % 5. Ganho LPV global
-    Ktheta = @(theta) (1 - theta/(2*pi)) * K1 + (theta/(2*pi)) * K2;
-
-    % Exemplo de varredura do ganho
-    thetaGrid = linspace(0, 2*pi, 200);
-    Kgrid = zeros(2, 4, numel(thetaGrid));
-    for k = 1:numel(thetaGrid)
-        Kgrid(:,:,k) = Ktheta(thetaGrid(k));
-    end
-
-    % Exemplo: B(theta) exato do modelo
-    Btheta = @(theta) [zeros(2,2); calc_M2_inv(theta)];
-
-    % Exemplo de checagem de polos ao longo de theta
-    polesGrid = zeros(4, numel(thetaGrid));
-    for k = 1:numel(thetaGrid)
-        th = thetaGrid(k);
-        Kt = Ktheta(th);
-        Bt = Btheta(th);
-
-        if useNegativeFeedback
-            polesGrid(:,k) = eig(A - Bt*Kt);
-        else
-            polesGrid(:,k) = eig(A + Bt*Kt);
-        end
-    end
+for v = 1:2
+    Bv = B_verts{v};
+    Hv = H_verts{v};
+    
+    % LMI de alocacao de polos: (A*X + Bv*Hv) + (A*X + Bv*Hv)' + 2*alpha*X < 0
+    lmi_p = newlmi;
+    lmiterm([lmi_p 1 1 X], A, 1, 's');
+    lmiterm([lmi_p 1 1 Hv], Bv, 1, 's');
+    lmiterm([lmi_p 1 1 X], 2*alpha, 1);
+    
+    % LMI do Bounded Real Lemma (Eq. 26 do artigo)
+    lmi_h = newlmi;
+    lmiterm([lmi_h 1 1 X], A, 1, 's');
+    lmiterm([lmi_h 1 1 Hv], Bv, 1, 's');
+    lmiterm([lmi_h 1 2 0], Bw);
+    lmiterm([lmi_h 1 3 X], 1, Cz');
+    lmiterm([lmi_h 2 2 0], -gammaPaper*eye(2));
+    lmiterm([lmi_h 3 3 0], -gammaPaper*eye(2));
 end
+
+% Condicao X > 0 (com piso minimo para evitar divisao por zero em H/X)
+lmi_xmin = newlmi;
+lmiterm([-lmi_xmin 1 1 X], 1, 1);
+lmiterm([lmi_xmin 1 1 0], 1e-2*eye(4));
+
+lmisys = getlmis;
+
+%% 3. Resolucao com 'feasp' (conforme indicado na Secao 3 do artigo)
+% options(5) = 1 silencia o log; options(2) limita o raio de busca R
+options = [0, 0, 500, 0, 0]; 
+[tmin, xfeas] = feasp(lmisys, options);
+
+Xv = dec2mat(lmisys, xfeas, X);
+K1 = dec2mat(lmisys, xfeas, H1) / Xv;
+K2 = dec2mat(lmisys, xfeas, H2) / Xv;
+
+fprintf('\ntmin = %.6f (< 0 => viavel)\n', tmin);
+disp('K1 reproduzido:'); disp(K1);
+disp('K2 reproduzido:'); disp(K2);
+
+%% 4. Verificacao dos polos nos vertices (comparacao com a Secao 4 do artigo)
+fprintf('Polos em theta = 0 (com K1):\n');
+disp(eig(A + B1*K1));
+
+fprintf('Polos em theta = 2*pi (com K2):\n');
+disp(eig(A + B2*K2));
+
+%% 5. Conferencia com os valores exatos publicados no artigo
+Kp1 = [ -13.8323,   10.4882,   -2.6317,    2.1816;
+         -2.5738,  -21.7760,   -0.7221,   -4.0838];
+Kp2 = [-611.7131,  604.7814, -160.4825,  209.8870;
+       -439.3098, -705.9272, -156.5334, -217.6792];
+
+fprintf('Polos do artigo em theta = 0 (Kp1):\n');
+disp(eig(A + B1*Kp1));
+
+fprintf('Polos do artigo em theta = 2*pi (Kp2):\n');
+disp(eig(A + B2*Kp2));
