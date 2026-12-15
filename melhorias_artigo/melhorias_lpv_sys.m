@@ -20,6 +20,8 @@ switch mode
         varargout{1} = ref_fcn(varargin{1});
     case 'ctrl'
         varargout{1} = ctrl_core(varargin{1}, varargin{2}, varargin{3});
+    case 'local_hinf'
+        varargout{1} = local_hinf(varargin{:});
     otherwise
         error('Modo invalido.');
 end
@@ -55,7 +57,7 @@ end
 
 function K = sched_new(G, om)
 ws = G.ws;
-if numel(ws) == 1
+if isscalar(ws)
     K = G.K(:,:,1);
 else
     lam = min(max((om - ws(1))/(ws(2) - ws(1)), 0), 1);
@@ -116,4 +118,16 @@ J  = Jac(P, c, s);
 M2 = P.M1/J;
 V2 = -M2*om*[0 -1; 1 0];
 tau = uc + M2*[ref(3); ref(6)] + V2*[ref(2); ref(5)];
+end
+
+function C = local_hinf(Nv, Tij, g, eps_)
+C = [];
+n = size(Tij(1, 1, g), 1);
+
+for i = 1:Nv
+    C = [C, Tij(i,i,g) <= -eps_*eye(n)]; %#ok<AGROW>
+    for j = i+1:Nv
+        C = [C, Tij(i,j,g) + Tij(j,i,g) <= -eps_*eye(n)]; %#ok<AGROW>
+    end
+end
 end
