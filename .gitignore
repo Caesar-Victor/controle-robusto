@@ -1,0 +1,4 @@
+*.pdf
+**/slprj
+*.synctex.gz
+*.png
