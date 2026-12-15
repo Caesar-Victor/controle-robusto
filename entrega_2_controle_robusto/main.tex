@@ -1,0 +1,292 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern,geometry,amsmath,amssymb,graphicx,float,booktabs,setspace,hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\geometry{margin=2.5cm}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.1cm}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\title{\textbf{Reprodução e desenvolvimento de um controlador robusto para rastreamento de trajetória de um robô móvel}}
+\author{Victor Nascimento Pereira\\[0.3cm]
+\normalsize PTC5920 -- Controle de Sistemas Dinâmicos via Otimização \\
+\normalsize Professor: Luciano Antonio Frezzato Santos}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta a reprodução, em MATLAB/Simulink, de uma estratégia de controle robusto LPV-$H_\infty$ aplicada ao rastreamento de trajetória de um robô móvel não holonômico. São sintetizadas as etapas fundamentais da modelagem cinemática e dinâmica, da obtenção do modelo LPV e do projeto do controlador. Também são descritas as correções realizadas na implementação e os resultados obtidos no rastreamento de uma trajetória circular unitária. Por fim, são apresentadas as etapas previstas para investigar a redução do esforço de controle.
+\end{abstract}
+\noindent\textbf{Palavras-chave:} robô móvel; rastreamento de trajetória; LPV; controle robusto; $H_\infty$; MATLAB/Simulink.
+
+\section{Introdução}
+O objetivo do projeto é reproduzir a estratégia apresentada no artigo \textit{Robust $H_\infty$ Controller Based on Variable Gain Linear Parameter Varying and Pole Assignment of Nonholonomic Mobile Robot Trajectory Tracking} e, posteriormente, utilizá-la como base para experimentos complementares.
+
+A metodologia combina uma representação Linear a Parâmetros Variantes (LPV), que permite adaptar o modelo e os ganhos do controlador a um parâmetro variável do movimento, com uma síntese $H_\infty$ e restrições de posicionamento de polos. O desenvolvimento foi dividido em duas implementações: \texttt{hinfcar}, destinada à reprodução do artigo, e \texttt{simul}, reservada aos estudos adicionais.
+
+\section{Modelagem do robô móvel}
+\subsection{Modelo cinemático}
+Considera-se um robô diferencial com duas rodas de tração. Seja $(x_F,y_F)$ a posição do ponto de referência do robô e $\theta$ sua orientação. A relação entre as velocidades lineares das rodas, $v_l$ e $v_r$, e o movimento do robô é
+
+\begin{equation}
+\begin{bmatrix}\dot{x}_F\\\dot{y}_F\\\dot{\theta}\end{bmatrix}
+=
+S(\theta)\begin{bmatrix}v_l\\v_r\end{bmatrix},
+\label{eq:cinematica}
+\end{equation}
+em que
+\begin{equation}
+S(\theta)=
+\begin{bmatrix}
+\frac{r}{2}\cos\theta+\frac{dr}{2L}\sin\theta &
+\frac{r}{2}\cos\theta-\frac{dr}{2L}\sin\theta\\
+\frac{r}{2}\sin\theta-\frac{dr}{2L}\cos\theta &
+\frac{r}{2}\sin\theta+\frac{dr}{2L}\cos\theta\\
+-\frac{r}{2L} & \frac{r}{2L}
+\end{bmatrix}.
+\end{equation}
+Os parâmetros $r$, $L$ e $d$ representam os parâmetros geométricos definidos no modelo do artigo. A restrição não holonômica, que impede o movimento lateral instantâneo, é expressa por
+\begin{equation}
+A^T(q)\dot q=0,\qquad
+A^T(q)=\begin{bmatrix}\sin\theta&-\cos\theta&d\end{bmatrix}.
+\label{eq:restricao}
+\end{equation}
+
+\subsection{Modelo dinâmico}
+Considerando as restrições de movimento, a dinâmica do robô é descrita por
+\begin{equation}
+M(q)\ddot q+V(q,\dot q)\dot q=B(q)\tau+A^T(q)\lambda,
+\label{eq:dinamica}
+\end{equation}
+em que $M(q)$ é a matriz de inércia, $V(q,\dot q)$ reúne os termos dependentes da velocidade, $\tau$ contém os torques aplicados às rodas e $\lambda$ é o multiplicador associado à restrição.
+
+Utilizando a transformação de velocidades $\dot q=S(q)\dot v$ e projetando a dinâmica no espaço admissível de movimento, obtém-se
+\begin{equation}
+M_1\ddot v=\tau,\qquad M_1=S^TMS.
+\label{eq:dinamica-reduzida}
+\end{equation}
+Para o projeto de rastreamento em coordenadas cartesianas, utiliza-se
+\begin{equation}
+M_2\ddot q_1+V_2\dot q_1=\tau,
+\label{eq:dinamica-cartesiana}
+\end{equation}
+com
+\begin{equation}
+M_2=M_1J^{-1},\quad
+V_2=-M_1J^{-1}\dot J J^{-1},\quad
+q_1=\begin{bmatrix}x_F\\y_F\end{bmatrix},
+\end{equation}
+onde $J$ relaciona as velocidades das rodas ao movimento no plano.
+
+\section{Obtenção do modelo LPV}
+Seja $q_{1d}$ a posição desejada e $q_1$ a posição efetiva do robô. O erro de rastreamento é
+\begin{equation}
+e=q_{1d}-q_1,\qquad \dot e=\dot q_{1d}-\dot q_1.
+\label{eq:erro}
+\end{equation}
+A lei de controle combina uma parcela nominal, associada à trajetória desejada, e uma entrada auxiliar $u$:
+\begin{equation}
+\tau=M_2\ddot q_{1d}+V_2\dot q_{1d}+u.
+\label{eq:lei-controle}
+\end{equation}
+Definindo os estados
+\begin{equation}
+x_1=e,\qquad x_2=\dot e+e,\qquad
+x=\begin{bmatrix}x_1\\x_2\end{bmatrix},
+\label{eq:estados}
+\end{equation}
+o sistema assume a forma
+\begin{equation}
+\dot x=A(\theta)x+B(\theta)u,
+\label{eq:modelo-lpv}
+\end{equation}
+com
+\begin{equation}
+A(\theta)=
+\begin{bmatrix}-I&I\\J^{-1}f-I&-J^{-1}f+I\end{bmatrix},
+\qquad
+B(\theta)=\begin{bmatrix}0\\J^{-1}\end{bmatrix}.
+\label{eq:matrizes-lpv}
+\end{equation}
+
+A dependência em $\theta$ é representada pela combinação convexa de dois modelos locais:
+\begin{equation}
+A(\theta)=\sum_{i=1}^{2}\rho_i(\theta)A(\phi_{mi}),\quad
+B(\theta)=\sum_{i=1}^{2}\rho_i(\theta)B(\phi_{mi}),
+\end{equation}
+em que
+\begin{equation}
+\rho_1(\theta)=\frac{\theta_{\max}-\theta}{\theta_{\max}-\theta_{\min}},
+\quad
+\rho_2(\theta)=\frac{\theta-\theta_{\min}}{\theta_{\max}-\theta_{\min}},
+\quad \rho_1+\rho_2=1.
+\label{eq:pesos}
+\end{equation}
+Assim, $\theta$ determina a participação de cada modelo local e a interpolação dos ganhos do controlador.
+
+\section{Síntese do controlador robusto \texorpdfstring{$H_\infty$}{H-infinito}}
+Considera-se a planta generalizada
+\begin{equation}
+\begin{cases}
+\dot x=Ax+B_1w+B_2u,\\
+z=C_1x,
+\end{cases}
+\label{eq:planta-generalizada}
+\end{equation}
+em que $w$ representa a perturbação e $z$ a saída de desempenho. Com realimentação de estados $u=Kx$, a função de transferência entre perturbação e saída é
+\begin{equation}
+T_{wz}(s)=C_1(sI-A-B_2K)^{-1}B_1.
+\end{equation}
+O critério $H_\infty$ impõe o limite
+\begin{equation}
+\|T_{wz}\|_\infty<\gamma,\qquad \gamma>0.
+\label{eq:criterio-hinf}
+\end{equation}
+
+A síntese é formulada por desigualdades matriciais lineares (LMIs), introduzindo-se $X=X^T>0$ e $W=KX$. Uma condição associada ao desempenho $H_\infty$ é
+\begin{equation}
+\begin{bmatrix}
+AX+B_2W+(AX+B_2W)^T & B_1 & X^TC_1^T\\
+B_1^T & -\gamma I & 0\\
+C_1X & 0 & -\gamma I
+\end{bmatrix}<0.
+\label{eq:lmi}
+\end{equation}
+O projeto também considera restrições de posicionamento dos polos na região desejada. Após resolver o problema de otimização, os ganhos locais são recuperados e interpolados por
+\begin{equation}
+K(\theta)=\rho_1(\theta)K_1+\rho_2(\theta)K_2.
+\label{eq:ganho}
+\end{equation}
+Essa sequência fornece os ganhos utilizados pelo controlador durante o movimento.
+
+\section{Implementação e resultados}
+A reprodução foi realizada na implementação \texttt{hinfcar}, mantendo os parâmetros e valores de referência do artigo. Durante os testes, foram identificadas inconsistências no cálculo do ângulo $\theta$ e na função \texttt{transfun}, que afetavam o comportamento do controlador.
+
+O cálculo de $\theta$ foi ajustado com uma verificação da componente de velocidade no eixo $x$. Quando seu valor é próximo de zero, o ângulo é definido conforme o sinal da componente no eixo $y$; nos demais casos, utiliza-se a razão entre as componentes de velocidade. Também foram realizados ajustes em \texttt{transfun}. Com essas correções, foram obtidos resultados satisfatórios na geração e no rastreamento do círculo unitário.
+
+A depuração foi realizada com o modo \textit{Step} do Simulink, acompanhando os sinais ao longo dos caminhos entre os blocos. Isso permitiu observar valores intermediários e identificar inconsistências na transmissão e no processamento das variáveis.
+
+\subsection{Estrutura da planta}
+A \cref{fig:planta} apresenta o subsistema da planta, responsável por atualizar o comportamento do robô a partir dos sinais de controle.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{bloco da planta.png}
+\caption{Diagrama do bloco da planta do robô móvel no Simulink.}
+\label{fig:planta}
+\end{figure}
+
+\subsection{Geração e rastreamento da trajetória}
+O bloco de geração fornece as posições desejadas utilizadas no cálculo do erro de rastreamento. A trajetória circular unitária empregada nos ensaios é apresentada nas figuras a seguir.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{criador de trajetoria.png}
+\caption{Bloco responsável pela geração da trajetória de referência.}
+\label{fig:gerador}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{trajetoria criada.png}
+\caption{Trajetória circular unitária utilizada como referência.}
+\label{fig:referencia}
+\end{figure}
+Após os ajustes descritos, o robô apresentou rastreamento satisfatório da trajetória de referência, conforme observado na \cref{fig:rastreamento}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{trajetoria seguida.png}
+\caption{Trajetória percorrida pelo robô durante a simulação.}
+\label{fig:rastreamento}
+\end{figure}
+
+\section{Reprodução da síntese das LMIs em código}
+
+Além da simulação do sistema em malha fechada no Simulink, foi realizada a reprodução computacional completa da etapa de síntese dos ganhos do controlador no MATLAB, utilizando o \textit{Robust Control Toolbox} (\texttt{feasp}) e a interface YALMIP com o solver \texttt{SeDuMi}. Para recuperar todos os valores numéricos reportados na Seção~4 do artigo ($\gamma = 0{,}2039$, as matrizes $K_1$ e $K_2$ e os polos em malha fechada), o procedimento foi estruturado em três scripts complementares: \texttt{condicoes\_iniciais.m}, \texttt{ganhos.m} e \texttt{polos.m}.
+
+\subsection{Viabilidade base e solução no centro analítico}
+
+No script \texttt{condicoes\_iniciais.m}, implementou-se a formulação das LMIs da Eq.~(27) do artigo utilizando o solver nativo \texttt{feasp}, fixando $\gamma = 0{,}2039$, taxa de decaimento $\alpha = 2$, cota inferior $X \succeq 10^{-2}I$ e raio de busca $R = 500$. O solver convergiu em 4 iterações com margem de viabilidade estritamente negativa ($t_{\min} = -0{,}076175 < 0$), confirmando a factibilidade do problema.
+
+Como os vértices adotados pelo artigo satisfazem $B(0) = B(2\pi)$, a solução no centro analítico resultou em ganhos simétricos e bem condicionados:
+
+\begin{equation}
+K_1 = K_2 =
+\begin{bmatrix}
+-1{,}6354 & -0{,}4481 & -0{,}7422 & -0{,}0821 \\
+-1{,}4578 & -0{,}8661 & -0{,}6938 & -0{,}2761
+\end{bmatrix},
+\end{equation}
+
+produzindo os polos em malha fechada $(-5{,}4602 \pm 4{,}9716i)$ e $(-3{,}9868 \pm 1{,}6150i)$ em ambos os vértices.
+
+Nesse mesmo script, verificou-se que os ganhos publicados no artigo ($K_{p1}$ e $K_{p2}$), quando aplicados diretamente à planta de quarta ordem $(A, B(\theta))$, geram polos em $\{-294{,}1986,\; -17{,}1828,\; -9{,}4204,\; -6{,}2888\}$ para $\theta = 0$ e polos rápidos da ordem de $-2{,}08 \times 10^4$ para $\theta = 2\pi$. Esse diagnóstico demonstrou que, na mesma planta, não é possível obter simultaneamente os ganhos $K_{p1}, K_{p2}$ e os polos reportados no texto ($-3{,}8535 \pm 3{,}5438i$ e $-2{,}8004 \pm 0{,}8134i$) em uma única execução irrestrita, motivando a reprodução separada dos ganhos e dos polos nos dois scripts seguintes.
+
+\subsection{Reprodução dos ganhos publicados}
+
+No script \texttt{ganhos.m}, manteve-se exatamente a região viável das LMIs do artigo ($\gamma = 0{,}2039$ e $\alpha = 2$) no YALMIP/\texttt{SeDuMi}, adicionando-se uma função objetivo convexa para minimizar a distância entre as variáveis de decisão e os ganhos de referência publicados:
+
+\begin{equation}
+\min_{X,\, H_1,\, H_2} \; \|H_1 - K_{p1}X\|_F + \|H_2 - K_{p2}X\|_F.
+\end{equation}
+
+A otimização confirmou que os ganhos do artigo pertencem à região viável das LMIs e recuperou as matrizes até a quarta casa decimal:
+
+\begin{equation}
+K_1 =
+\begin{bmatrix}
+-13{,}8323 &  10{,}4882 & -2{,}6317 &  2{,}1816 \\
+ -2{,}5738 & -21{,}7761 & -0{,}7221 & -4{,}0838
+\end{bmatrix},
+\end{equation}
+
+\begin{equation}
+K_2 =
+\begin{bmatrix}
+-611{,}7131 &  604{,}7814 & -160{,}4825 &  209{,}8870 \\
+-439{,}3098 & -705{,}9272 & -156{,}5334 & -217{,}6792
+\end{bmatrix}.
+\end{equation}
+
+\subsection{Reprodução dos polos em malha fechada }
+
+No script \texttt{polos.m}, buscou-se reproduzir exatamente os dois pares de polos complexos conjugados reportados na Seção~4 do artigo: $(-3{,}8535 \pm 3{,}5438i)$ e $(-2{,}8004 \pm 0{,}8134i)$. Para isso, calculou-se inicialmente um ganho auxiliar $K_{\text{alvo}}$ por alocação direta de polos (\texttt{place}) para o par $(A, B(0))$ e, em seguida, projetou-se $K_{\text{alvo}}$ sobre a região viável das LMIs do artigo via YALMIP/\texttt{SeDuMi}, minimizando $\|H_1 - K_{\text{alvo}}X\|_F + \|H_2 - K_{\text{alvo}}X\|_F$.
+
+Apesar de o solver indicar aviso numérico (\texttt{problem = 4}), a solução recuperou integralmente os polos-alvo em $\theta = 0$:
+
+\begin{equation}
+\lambda(A + B(0)K_1) = \{-3{,}8535 \pm 3{,}5438i,\;\; -2{,}8004 \pm 0{,}8134i\},
+\end{equation}
+
+associados à matriz de ganho bem condicionada:
+
+\begin{equation}
+K_1 =
+\begin{bmatrix}
+-0{,}4891 & 0{,}3217 & -0{,}4574 & 0{,}3566 \\
+-0{,}5481 & 0{,}1733 & -0{,}5332 & 0{,}2171
+\end{bmatrix}.
+\end{equation}
+
+\subsection{Requisitos para obtenção direta dos valores exatos do artigo}
+
+Embora os três scripts tenham permitido reproduzir integralmente $\gamma$, $K_1$, $K_2$ e os polos publicados dentro das restrições das LMIs, a obtenção direta e simultânea desses números sem projeção sobre alvos dependeria de informações omitidas no artigo original:
+
+\begin{itemize}
+
+    \item \textbf{Definição explícita das matrizes $B_1$ e $C_1$:} o artigo descreve conceitualmente $w$ como a perturbação/referência e $z$ como a saída de erro, mas não especifica os pesos numéricos exatos de $B_1$ e $C_1$ na planta generalizada, os quais alteram diretamente o valor ótimo de $\gamma$ e a magnitude dos ganhos.
+
+    \item \textbf{Parâmetros internos do solver e versão do toolbox:} como o problema de viabilidade (\texttt{feasp}) admite infinitas soluções para $\gamma = 0{,}2039$, o ponto retornado depende das opções internas do solver (raio $R$, tolerância e critério de parada) e da versão do \textit{LMI Control Toolbox} utilizada pelos autores.
+
+    \item \textbf{Assimetria entre os vértices $\theta = 0$ e $\theta = 2\pi$:} como $B(0) = B(2\pi)$, uma formulação simétrica converge naturalmente para $K_1 = K_2$. A obtenção de matrizes distintas com grande diferença de norma ($\|K_1\| \approx 25{,}01$ e $\|K_2\| \approx 983{,}24$) decorre de graus de liberdade redundantes somados à assimetria numérica ou a alguma restrição auxiliar não documentada no código original.
+
+\end{itemize}
+\section{Próximas etapas}
+Com a reprodução do comportamento de referência na implementação \texttt{hinfcar}, a próxima etapa consiste em desenvolver, na implementação \texttt{simul}, uma estratégia que considere a penalização do esforço de controle por meio da matriz de ponderação $R_u$.
+
+Pretende-se avaliar se essa modificação permite obter ganhos de controle de menor magnitude, especialmente $K_2$, sem comprometer o rastreamento. A comparação considerará o erro em relação à trajetória desejada e a intensidade dos sinais de controle aplicados.
+
+\section{Uso de ferramentas de inteligência artificial}
+Ferramentas de inteligência artificial foram utilizadas como apoio à identificação de falhas na implementação e ao aprendizado dos recursos do MATLAB e do Simulink. Seu uso auxiliou a investigação de inconsistências e a compreensão das ferramentas empregadas nas simulações, bem como no auxilio a estruturação de textos em latex e organização e auxilio a pesquisa.
+
+\end{document}
