@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex artigo"] 1797605667.67142 "artigo.aux" "artigo.bbl" "artigo" 1797605675.32594 0
+["bibtex artigo"] 1797620710.38449 "artigo.aux" "artigo.bbl" "artigo" 1797620714.29943 0
   "./ifacconf.bst" 1797593926 32143 0a94c3be66b01cc15224e14423d70f48 ""
   "./referencias.bib" 1797593926 1826 4de7578652a54a1dde00a0b3229566d7 ""
-  "artigo.aux" 1797605674 5772 547a4acabe29ef5047f4406420fec274 "pdflatex"
+  "artigo.aux" 1797620713 5772 cc23884435024fd6b5ce01aede2218e6 "pdflatex"
   (generated)
   "artigo.bbl"
   "artigo.blg"
   (rewritten before read)
-["pdflatex"] 1797605674.09722 "c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" "artigo.pdf" "artigo" 1797605675.3265 0
+["pdflatex"] 1797620713.03109 "c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" "artigo.pdf" "artigo" 1797620714.29995 0
   "C:/Users/victornp/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1797597561 219470 e9eed01fdfeebb4a5c64b505e863ae7a ""
   "C:/Users/victornp/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1783000846 13368519 c063b216dc409f6c2a89a9652180b278 ""
   "C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/tfm/jknappen/ec/ecrm1000.tfm" 993062122 3148 7e594c8240c71e432203f65ab5f95a51 ""
@@ -128,10 +128,10 @@
   "C:/Users/victornp/AppData/Local/Programs/MiKTeX/tex/latex/tools/theorem.sty" 1780057721 4956 cd2029c60e76dadde00a0e762e95ad2e ""
   "C:/Users/victornp/AppData/Local/Programs/MiKTeX/tex/latex/tools/thp.sty" 1780057721 1908 9ad80d8c9245b8f309be55f581057530 ""
   "C:/Users/victornp/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
-  "artigo.aux" 1797605674 5772 547a4acabe29ef5047f4406420fec274 "pdflatex"
-  "artigo.bbl" 1797605667 1921 f02864e12e494932a9e6188c4efb6f03 "bibtex artigo"
-  "artigo.tex" 1797605673 45284 3276e744c810cc5d5df1b499ee4c88cf ""
-  "c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" 1797605673 45284 3276e744c810cc5d5df1b499ee4c88cf ""
+  "artigo.aux" 1797620713 5772 cc23884435024fd6b5ce01aede2218e6 "pdflatex"
+  "artigo.bbl" 1797620710 1921 f02864e12e494932a9e6188c4efb6f03 "bibtex artigo"
+  "artigo.tex" 1797620712 44970 12cb44b499dce91fcdf352fdeafd911e ""
+  "c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" 1797620712 44970 12cb44b499dce91fcdf352fdeafd911e ""
   "figures/erro_torque.png" 1797602314 112936 da51c6b7cb52f5456232011ea8ef6fed ""
   "figures/fig-trajetoria-seguida.png" 1797598535 94265 3b8acecda0ccef6252e3fab94c8e141d ""
   "figures/historico_estados.png" 1797602315 153468 5f60703ea273e84318cc6afdbeae8e89 ""
