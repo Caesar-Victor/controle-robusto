@@ -155,7 +155,6 @@ INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm5.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\ae\aeti10.tfm
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\ae\aebxti10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\ae\aer8.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam7.tfm
@@ -177,9 +176,6 @@ INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\vf\public\ae\aeti10.
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmti10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmmi10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmsl10.tfm
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\vf\public\ae\aebxti10.vf
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbxti10.tfm
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmbxsl10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\vf\public\ae\aer10.vf
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmu10.tfm
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\vf\public\ae\aer8.vf
@@ -205,12 +201,6 @@ INPUT .\figures\planta.png
 INPUT .\figures\planta.png
 INPUT .\figures\planta.png
 INPUT .\figures\planta.png
-INPUT .\figures\fig-trajetoria-seguida.png
-INPUT .\figures\fig-trajetoria-seguida.png
-INPUT .\figures\fig-trajetoria-seguida.png
-INPUT .\figures\fig-trajetoria-seguida.png
-INPUT .\figures\fig-trajetoria-seguida.png
-INPUT .\figures\fig-trajetoria-seguida.png
 INPUT .\figures\verificacao_ganhos.png
 INPUT .\figures\verificacao_ganhos.png
 INPUT .\figures\verificacao_ganhos.png
@@ -229,12 +219,6 @@ INPUT .\figures\erro_torque.png
 INPUT .\figures\erro_torque.png
 INPUT .\figures\erro_torque.png
 INPUT .\figures\erro_torque.png
-INPUT .\figures\historico_estados.png
-INPUT .\figures\historico_estados.png
-INPUT .\figures\historico_estados.png
-INPUT .\figures\historico_estados.png
-INPUT .\figures\historico_estados.png
-INPUT .\figures\historico_estados.png
 INPUT .\artigo.bbl
 INPUT .\artigo.bbl
 INPUT artigo.bbl
@@ -244,8 +228,6 @@ INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\tfm\public\cm\cmu10.
 INPUT artigo.aux
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmb10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmb10.pfb
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmbxti10.pfb
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmbxti10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmex10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmex10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmmi10.pfb
@@ -262,8 +244,6 @@ INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfont
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmmi8.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr10.pfb
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr5.pfb
-INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr5.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr6.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr6.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr7.pfb
@@ -272,6 +252,8 @@ INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfont
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmr8.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy10.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy10.pfb
+INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy6.pfb
+INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy6.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy7.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy7.pfb
 INPUT C:\Users\victornp\AppData\Local\Programs\MiKTeX\fonts\type1\public\amsfonts\cm\cmsy8.pfb

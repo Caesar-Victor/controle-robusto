@@ -12,7 +12,7 @@ opt.xMax       = 1e2;
 opt.gammaSlack = 0.25;
 opt.solver     = 'sedumi';
 opt.x0         = [2; 2; 0; 0; 0];
-opt.tf         = 10;
+opt.tf         = 7;
 
 
 baseDir = fileparts(mfilename('fullpath'));
@@ -106,31 +106,42 @@ if s2.problem ~= 0
 end
 
 Xv = value(X);
+tv = value(t);
+Hv = cell(1, Nv);
+
 G.K = zeros(2, 4, Nv);
 for j = 1:Nv
-    G.K(:,:,j) = value(H{j}) / Xv;
+    Hv{j} = value(H{j});
+    G.K(:,:,j) = Hv{j} / Xv;
 end
 G.ws = ws;
 G.gamma = gMax;
 G.gammaStar = gStar;
 G.alpha = opt.alpha;
 
+fprintf('\n=== Diagnóstico da síntese ===\n');
+fprintf('t* = %.6f\n', tv);
+fprintf('sqrt(t*)/eta = %.6f\n', sqrt(tv) / opt.eta);
+fprintf('autovalores de X = [');
+fprintf(' %.6e', eig(Xv));
+fprintf(' ]\n');
+
 for j = 1:Nv
-    fprintf('||K(w=%.2f)|| = %.3f\n', ws(j), norm(G.K(:,:,j)));
+    fprintf('||H(w=%.2f)|| = %.3f | ||K(w=%.2f)|| = %.3f\n', ...
+        ws(j), norm(Hv{j}), ws(j), norm(G.K(:,:,j)));
 end
 end
 
 function melhorias_lpv_verify(G, Pp, opt, figDir)
 P = melhorias_lpv_sys('params');
 
-wRange = [-3 3];   % mesma faixa para ambos
+wRange = [-3 3];
 wg = linspace(wRange(1), wRange(2), 25);
 Bb = melhorias_lpv_sys('Bbody', P);
 
-wsPlot = linspace(wRange(1), wRange(2), 200).';
+wsPlot = linspace(wRange(1), wRange(2), 25).';
 newRe = zeros(size(wsPlot));
 newK = zeros(size(wsPlot));
-
 
 for k = 1:numel(wsPlot)
     w = wsPlot(k);
@@ -158,7 +169,8 @@ for k = 1:numel(thg)
     paperRe(k) = maxReTh;
 
     try
-        sys = ss(melhorias_lpv_sys('AmatX', 1) + Bt * K, [zeros(2); eye(2)], [eye(2) zeros(2)], 0);
+        sys = ss(melhorias_lpv_sys('AmatX', 1) + Bt * K, [zeros(2); eye(2)], ...
+            [eye(2) zeros(2)], 0);
         maxH = max(maxH, norm(sys, inf));
     catch
     end
@@ -207,11 +219,16 @@ end
 
 function melhorias_lpv_compare_sim(G, Pp, opt, figDir)
 sels = {'new', 'paper'};
+labels = {'Aprimorado', 'Artigo'};
 colors = lines(2);
 P = melhorias_lpv_sys('params');
 
-simData = struct('sel', {}, 't', {}, 'X', {}, 'tau', {}, 'err', {}, ...
-                 'condJ', {}, 'tauFbNorm', {}, 'tauFfNorm', {});
+fprintf('\n=== Tabela de métricas ===\n');
+fprintf('Fonte: ambas as colunas foram geradas com ode15s, tf = %.1f s e x0 fixo.\n', opt.tf);
+fprintf('%-12s %-14s %-14s %-14s\n', 'Caso', 'RMS pos [m]', 'max||tau||', 'max cond(J)');
+
+simData = struct('sel', {}, 'label', {}, 't', {}, 'X', {}, 'tau', {}, 'errPos', {}, ...
+                 'errRms', {}, 'condJ', {}, 'tauFbNorm', {}, 'tauFfNorm', {});
 
 for i = 1:2
     sel = sels{i};
@@ -224,7 +241,7 @@ for i = 1:2
     X = deval(sol, t).';
 
     tau = zeros(numel(t), 2);
-    err = zeros(numel(t), 1);
+    errPos = zeros(numel(t), 1);
     condJ = zeros(numel(t), 1);
     tauFbNorm = zeros(numel(t), 1);
     tauFfNorm = zeros(numel(t), 1);
@@ -238,18 +255,18 @@ for i = 1:2
         J = melhorias_lpv_sys('Jac', P, c, s);
         om = (-xk(3) * s + xk(4) * c) / P.d;
 
-        x1 = [ref(1) - xk(1); ref(4) - xk(2)];
+        ePos = [ref(1) - xk(1); ref(4) - xk(2)];
         de = [ref(2) - xk(3); ref(5) - xk(4)];
-        x2 = de + x1;
+        x2 = de + ePos;
 
         if strcmp(sel, 'new')
             Rt = [c s; -s c];
-            z = [Rt * x1; Rt * (de + G.alpha * x1)];
+            z = [Rt * ePos; Rt * x2];
             K = melhorias_lpv_sys('sched_new', G, om);
             tauFb = -K * z;
         else
             K = melhorias_lpv_sys('sched_paper', Pp, xk(5));
-            tauFb = -K * [x1; de + x1];
+            tauFb = -K * [ePos; x2];
         end
 
         M2 = P.M1 / J;
@@ -257,22 +274,27 @@ for i = 1:2
         tauFf = M2 * [ref(3); ref(6)] + V2 * [ref(2); ref(5)];
 
         tau(k, :) = (tauFb + tauFf).';
-        err(k) = norm([ref(1) - xk(1); ref(4) - xk(2); ref(2) - xk(3); ref(5) - xk(4)]);
-        idx = t > 3;
-        simData(i).errRms = rms(err(idx));
+        errPos(k) = norm(ePos);
         condJ(k) = cond(J);
         tauFbNorm(k) = norm(tauFb);
         tauFfNorm(k) = norm(tauFf);
     end
 
+    idx = t > 3;
+
     simData(i).sel = sel;
+    simData(i).label = labels{i};
     simData(i).t = t;
     simData(i).X = X;
     simData(i).tau = tau;
-    simData(i).err = err;
+    simData(i).errPos = errPos;
+    simData(i).errRms = rms(errPos(idx));
     simData(i).condJ = condJ;
     simData(i).tauFbNorm = tauFbNorm;
     simData(i).tauFfNorm = tauFfNorm;
+
+    fprintf('%-12s %-14.4f %-14.3f %-14.3f\n', labels{i}, ...
+        simData(i).errRms, max(vecnorm(tau, 2, 2)), max(condJ));
 end
 
 fig1 = figure('Name', 'Trajetoria');
@@ -284,7 +306,7 @@ th = linspace(0, 2*pi, 400);
 plot(cos(th), sin(th), 'k--', 'LineWidth', 1.1, 'DisplayName', 'referência');
 for i = 1:2
     plot(simData(i).X(:,1), simData(i).X(:,2), 'LineWidth', 1.2, ...
-        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+        'Color', colors(i,:), 'DisplayName', simData(i).label);
 end
 xlabel('x');
 ylabel('y');
@@ -299,11 +321,11 @@ subplot(2,1,1);
 hold on;
 grid on;
 for i = 1:2
-    plot(simData(i).t, simData(i).err, 'LineWidth', 1.2, ...
-        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+    plot(simData(i).t, simData(i).errPos, 'LineWidth', 1.2, ...
+        'Color', colors(i,:), 'DisplayName', simData(i).label);
 end
 xlabel('t [s]');
-ylabel('||erro||');
+ylabel('||erro de posição|| [m]');
 title('Erro de rastreamento');
 legend('Location', 'best');
 
@@ -312,7 +334,7 @@ hold on;
 grid on;
 for i = 1:2
     plot(simData(i).t, vecnorm(simData(i).tau, 2, 2), 'LineWidth', 1.2, ...
-        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+        'Color', colors(i,:), 'DisplayName', simData(i).label);
 end
 xlabel('t [s]');
 ylabel('||\tau||');
@@ -326,9 +348,9 @@ hold on;
 grid on;
 for i = 1:2
     plot(simData(i).t, simData(i).X(:,1), 'LineWidth', 1.1, ...
-        'Color', colors(i,:), 'DisplayName', [simData(i).sel ' - x']);
+        'Color', colors(i,:), 'DisplayName', [simData(i).label ' - x']);
     plot(simData(i).t, simData(i).X(:,2), '--', 'LineWidth', 1.1, ...
-        'Color', colors(i,:), 'DisplayName', [simData(i).sel ' - y']);
+        'Color', colors(i,:), 'DisplayName', [simData(i).label ' - y']);
 end
 xlabel('t [s]');
 ylabel('estados');
@@ -381,15 +403,12 @@ try
     fprintf('  xf = [%.4f %.4f %.4f %.4f %.4f]\n', X(end,:));
     fprintf('  tau max por canal = [%.3f %.3f]\n', max(abs(tau(:,1))), max(abs(tau(:,2))));
     fprintf('  ||tau||max = %.3f\n', max(vecnorm(tau, 2, 2)));
+
     idx = tX > 3;
 
     if size(X,1) == size(R,1)
-        err = vecnorm([R(:,1) - X(:,1), ...
-            R(:,4) - X(:,2), ...
-            R(:,2) - X(:,3), ...
-            R(:,5) - X(:,4)], 2, 2);
-
-        fprintf('  RMS do erro para t > 3 s = %.4f\n', rms(err(idx)));
+        errPos = vecnorm([R(:,1) - X(:,1), R(:,4) - X(:,2)], 2, 2);
+        fprintf('  RMS do erro de posicao para t > 3 s = %.4f m\n', rms(errPos(idx)));
     else
         fprintf('  Nao foi possivel calcular o RMS: sinais com tamanhos diferentes.\n');
     end

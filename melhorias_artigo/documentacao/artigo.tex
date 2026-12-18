@@ -11,8 +11,6 @@
 \usepackage{graphicx,amsmath,amssymb,url}
 \usepackage[round]{natbib}
 
-\graphicspath{{/figures/}}
-
 \def\portugues{1}
 \ifx\portugues\undefined
 \def\portugues{0}
@@ -37,7 +35,6 @@
 
 % ---------------------------------------------------------------- macros
 \newcommand{\He}{\mathrm{He}}
-\newcommand{\pend}[1]{\textbf{[#1]}}
 \newcommand{\figura}[3]{%
  \begin{figure}[t]
   \begin{center}
@@ -62,16 +59,16 @@
 
 \author[First]{Victor Nascimento Pereira}
 
-\address[First]{Escola Politécnica, Universidade de São Paulo, São Paulo, SP (e-mail: \pend{caesarvictor@usp.br}).}
+\address[First]{Escola Politécnica, Universidade de São Paulo, São Paulo, SP (e-mail: caesarvictor@usp.br).}
 
 \selectlanguage{english}
 \renewcommand{\abstractname}{{\bf Abstract:~}}
 \begin{abstract}
-A published LPV-$H_\infty$ state-feedback controller with pole placement for nonholonomic mobile robot tracking is reproduced in MATLAB/Simulink and then improved. The original scheduling on the heading angle uses two identical vertices, leaving the vertex gains unconstrained and the gain discontinuous at $\theta=2\pi$. The proposed design writes the error in the robot frame, where the input matrix is constant and the only varying parameter is the yaw rate over an asymmetric three-vertex polytope, and uses a common Lyapunov matrix, LMIs with cross terms, a decay-rate constraint and a two-stage convex procedure that first minimizes the $H_\infty$ bound and then a bound on the gain norm. Simulations compare both controllers.
+A published LPV-$H_\infty$ state-feedback controller with pole placement for nonholonomic mobile robot tracking is reproduced in MATLAB/Simulink and then improved. The original scheduling on the heading angle uses two identical vertices, leaving the vertex gains unconstrained and the gain discontinuous at $\theta=2\pi$. The proposed design writes the error in the robot frame, where the input matrix is constant and the only varying parameter is the yaw rate over an asymmetric three-vertex polytope, and uses a common Lyapunov matrix, LMIs with cross terms, a decay-rate constraint and a two-stage convex procedure that first minimizes the $H_\infty$ bound and then a bound on the gain norm. In simulation both controllers track the reference with comparable accuracy, but the proposed one needs a peak torque about $650$ times smaller and gains about $18$ times smaller, and keeps the closed loop stable over a yaw-rate sweep where the original one does not.
 
 \vskip 1mm
 \selectlanguage{brazil}
-{\noindent \bf Resumo}: Um controlador LPV-$H_\infty$ por realimentação de estados com alocação de polos, publicado para o rastreamento de um robô móvel não holonômico, é reproduzido em MATLAB/Simulink e depois aprimorado. O agendamento original na orientação usa dois vértices idênticos, o que deixa os ganhos sem restrição e descontínuos em $\theta=2\pi$. O projeto proposto escreve o erro no referencial do robô, onde a matriz de entrada é constante o único parâmetro variante é a velocidade angular sobre um politopo assimétrico de três vértices, e emprega matriz de Lyapunov comum, LMIs com termos cruzados, restrição de decaimento e um procedimento convexo em dois estágios que minimiza o limitante $H_\infty$ e, depois, um limitante da norma dos ganhos. Simulações comparam os dois controladores.
+{\noindent \bf Resumo}: Um controlador LPV-$H_\infty$ por realimentação de estados com alocação de polos, publicado para o rastreamento de um robô móvel não holonômico, é reproduzido em MATLAB/Simulink e depois aprimorado. O agendamento original na orientação usa dois vértices idênticos, o que deixa os ganhos sem restrição e descontínuos em $\theta=2\pi$. O projeto proposto escreve o erro no referencial do robô, onde a matriz de entrada é constante e o único parâmetro variante é a velocidade angular, sobre um politopo assimétrico de três vértices, e emprega matriz de Lyapunov comum, LMIs com termos cruzados, restrição de decaimento e um procedimento convexo em dois estágios que minimiza o limitante $H_\infty$ e, depois, um limitante da norma dos ganhos. Em simulação, os dois controladores rastreiam a referência com precisão comparável, mas o proposto exige um pico de torque cerca de $650$ vezes menor e ganhos cerca de $18$ vezes menores, e mantém a malha estável em uma varredura da velocidade angular na qual o original perde a estabilidade.
 \end{abstract}
 
 \vskip 1mm
@@ -101,28 +98,28 @@ Mobile robots; LPV; $H_\infty$.
 \fi
 
 %===============================================================================
-%===============================================================================
 \section{Introdução}
 
-Robôs móveis de rodas diferenciais são amplamente empregados em logística, inspeção e automação industrial por combinarem construção mecânica simples com boa manobrabilidade. Do ponto de vista de controle, porém, apresentam desafios clássicos: são sistemas não holonômicos (sujeitos à restrição de rolamento sem deslizamento lateral), multivariáveis, fortemente acoplados e com dinâmica dependente da orientação e da velocidade angular, além de estarem expostos a incertezas de massa, inércia e atrito. No problema de rastreamento de trajetória, a linearização em torno de um único ponto de operação frequentemente perde validade quando a orientação ou a curvatura da trajetória variam de forma significativa.
+Robôs móveis de rodas diferenciais são amplamente empregados em logística, inspeção e automação industrial por combinarem construção mecânica simples com boa manobrabilidade. Do ponto de vista de controle, porém, apresentam desafios clássicos: são sistemas não holonômicos (sujeitos à restrição de rolamento sem deslizamento lateral), multivariáveis, fortemente acoplados e com dinâmica dependente da orientação e da velocidade angular, além de estarem expostos a incertezas de massa, inércia e atrito. No rastreamento de trajetória, a linearização em torno de um único ponto de operação frequentemente perde validade quando a orientação ou a curvatura da trajetória variam de forma significativa.
 
-Uma abordagem consolidada para lidar com esse tipo de não linearidade consiste em reescrever a dinâmica do erro como um sistema linear com parâmetros variantes (LPV) em representação politópica, o que permite estender ferramentas de síntese robusta baseadas em desigualdades matriciais lineares (LMIs) \citep{Gahinet:94,Chilali:96}. Nessa linha, \citet{Guo:artigo} propõem um controlador LPV-$H_\infty$ por realimentação de estados com alocação de polos em semiplano esquerdo para um robô móvel não holonômico. Os autores adotam a orientação $\theta$ como parâmetro de agendamento em dois vértices ($\theta_1=0$ e $\theta_2=2\pi$), calculam um ganho em cada vértice por meio de LMIs e aplicam uma interpolação linear dos ganhos ao longo da trajetória.
+Uma abordagem consolidada para esse tipo de não linearidade é reescrever a dinâmica do erro como um sistema linear com parâmetros variantes (LPV) em representação politópica, o que permite estender ferramentas de síntese robusta baseadas em desigualdades matriciais lineares (LMIs) \citep{Gahinet:94,Chilali:96}. Nessa linha, \citet{Guo:artigo} propõem um controlador LPV-$H_\infty$ por realimentação de estados com alocação de polos em semiplano esquerdo para um robô móvel não holonômico. Os autores adotam a orientação $\theta$ como parâmetro de agendamento em dois vértices ($\theta_1=0$ e $\theta_2=2\pi$), calculam um ganho em cada vértice por LMIs e interpolam linearmente os ganhos ao longo da trajetória.
 
-Embora a formulação de \citet{Guo:artigo} seja atrativa pela simplicidade estrutural, sua reprodução rigorosa expõe fragilidades importantes tanto na modelagem politópica quanto na certificação da malha fechada. Em particular, como o jacobiano cinemático é $2\pi$-periódico, os dois vértices escolhidos coincidem fisicamente, deixando os ganhos de vértice desacoplados e introduzindo uma descontinuidade abrupta em $\theta=2\pi$. Somam-se a isso a ausência de termos cruzados nas condições de estabilidade da interpolação, a fixação da velocidade angular em um valor nominal e uma estimativa de orientação sujeita a ambiguidade de quadrante.
+Embora a formulação de \citet{Guo:artigo} seja atrativa pela simplicidade, sua reprodução expõe fragilidades tanto na modelagem politópica quanto na certificação da malha fechada. Como o jacobiano cinemático é $2\pi$-periódico, os dois vértices coincidem fisicamente, os ganhos de vértice ficam desacoplados e surge uma descontinuidade em $\theta=2\pi$. Somam-se a ausência de termos cruzados nas condições de estabilidade da interpolação, a fixação da velocidade angular em um valor nominal e uma estimativa de orientação sujeita a ambiguidade de quadrante.
 
-Diante desse diagnóstico, este trabalho cumpre dois objetivos complementares, empregando as ferramentas de controle via otimização estudadas na disciplina \citep{Frezzato:notas}:
+Este trabalho tem dois objetivos, empregando as ferramentas de controle via otimização estudadas na disciplina \citep{Frezzato:notas}:
 \begin{enumerate}
- \item reproduzir de forma independente o controlador e a simulação de \citet{Guo:artigo} em MATLAB/Simulink, incluindo a ressíntese das LMIs para verificar a viabilidade e o comportamento dos ganhos publicados, discretizada em um politopo assimétrico de três vértices;
- \item propor, certificar e implementar uma versão aprimorada do controlador LPV-$H_\infty$ que corrige sistematicamente as limitações identificadas na reprodução.
+ \item reproduzir de forma independente o controlador e a simulação de \citet{Guo:artigo} em MATLAB/Simulink, incluindo a ressíntese das LMIs para verificar a viabilidade e o comportamento dos ganhos publicados;
+ \item propor, certificar e implementar uma versão aprimorada do controlador que corrige as limitações identificadas.
 \end{enumerate}
 
-A contribuição principal reside no projeto aprimorado, que combina quatro elementos: (i) reescrita da dinâmica do erro no referencial solidário ao robô, tornando a matriz de entrada constante e reduzindo o agendamento a um único parâmetro físico, a velocidade angular $\omega$; (ii) síntese com matriz de Lyapunov comum e LMIs com termos cruzados, garantindo taxa de decaimento e limitante $\mathcal{L}_2$ em toda a faixa politópica; (iii) um procedimento convexo em dois estágios que minimiza o ganho $H_\infty$ e, em seguida, controla a norma dos ganhos de realimentação; e (iv) integração direta da orientação na planta simulada, eliminando inconsistências entre modelo de projeto e simulação.
+A contribuição principal é o projeto aprimorado, que combina: (i) reescrita da dinâmica do erro no referencial solidário ao robô, tornando a matriz de entrada constante e reduzindo o agendamento a um único parâmetro físico, a velocidade angular $\omega$, sobre um politopo assimétrico de três vértices; (ii) matriz de Lyapunov comum e LMIs com termos cruzados, garantindo taxa de decaimento e limitante $\mathcal{L}_2$ em toda a faixa; (iii) um procedimento convexo em dois estágios, que minimiza o ganho $H_\infty$ e em seguida limita a norma dos ganhos; e (iv) integração direta da orientação na planta simulada.
 
-O restante do artigo está organizado da seguinte forma. A Seção~\ref{sec:modelo} apresenta o modelo cinemático e dinâmico do robô e a formulação original de \citet{Guo:artigo}. A Seção~\ref{sec:repro} relata a reprodução em Simulink, os testes de ressíntese das LMIs e as discrepâncias encontradas. A Seção~\ref{sec:novo} detalha o controlador aprimorado e sua implementação. A Seção~\ref{sec:res} compara quantitativamente os dois controladores em síntese, varredura paramétrica e simulação temporal. Por fim, as Seções~6 e~7 discutem o efeito de cada modificação, os limites da abordagem e as conclusões do trabalho.
+A Seção~\ref{sec:modelo} apresenta o modelo e a formulação original. A Seção~\ref{sec:repro} relata a reprodução e as discrepâncias encontradas. A Seção~\ref{sec:novo} detalha o controlador aprimorado. A Seção~\ref{sec:res} compara os dois controladores em síntese, varredura paramétrica e simulação temporal, e as Seções~\ref{sec:disc} e~\ref{sec:conc} discutem os resultados e concluem.
 
+%===============================================================================
 \section{Modelo e controlador original}\label{sec:modelo}
 
-O robô tem rodas motrizes de raio $r$, distância $2L$ entre elas e ponto de interesse $F$ a uma distância $d$ do centro $G$ do eixo (parâmetros: $m=8$ kg, $r=0{,}019$ m, $2L=0{,}75$ m, $d=0{,}037$ m, $J_0=0{,}015$ kg$\cdot$m$^2$). Com orientação $\theta$, as velocidades $[\dot x_F\ \dot y_F]^{\top}=J(\theta)[v_l\ v_r]^{\top}$ e
+O robô tem rodas motrizes de raio $r$, distância $2L$ entre elas e ponto de interesse $F$ a uma distância $d$ do centro $G$ do eixo (parâmetros: $m=8$ kg, $r=0{,}019$ m, $2L=0{,}75$ m, $d=0{,}037$ m, $J_0=0{,}015$ kg$\cdot$m$^2$). Com orientação $\theta$, as velocidades satisfazem $[\dot x_F\ \dot y_F]^{\top}=J(\theta)[v_l\ v_r]^{\top}$, com
 \begin{multline}\label{eq:jac}
 J(\theta)=\frac r2\begin{bmatrix}\cos\theta&\cos\theta\\ \sin\theta&\sin\theta\end{bmatrix}\\
 +\frac{dr}{2L}\begin{bmatrix}\sin\theta&-\sin\theta\\ -\cos\theta&\cos\theta\end{bmatrix}.
@@ -140,9 +137,9 @@ Seja $e=q_{1d}-q_1$ o erro de rastreamento e $\tau=u+M_2\ddot q_{1d}+V_2\dot q_{
 \begin{equation}\label{eq:lpv}
 \dot x=\begin{bmatrix}-I&I\\-\omega R_{90}-I&\omega R_{90}+I\end{bmatrix}x-\begin{bmatrix}0\\J(\theta)M_1^{-1}\end{bmatrix}u.
 \end{equation}
-Com $u=-Kx$, a malha fechada é $\dot x=(A+BK)x$. O artigo fixa $\omega=1$, de modo que só $B$ depende de $\theta$, e usa os vértices $\theta_1=0$, $\theta_2=2\pi$ com $K(\theta)=\rho_1K_1+\rho_2K_2$, $\rho_1=(2\pi-\theta)/2\pi$, $\rho_2=1-\rho_1$.
+Com $u=-Kx$, a malha fechada é $\dot x=(A+BK)x$. A dedução acima fornece o sinal de $\dot JJ^{-1}$ trocado em relação à Eq.~(18) de \citet{Guo:artigo}, que também adota $u=Kx$ (equivalente a $B\to-B$). Mantém-se aqui a convenção $u=-Kx$, usada nas simulações dos dois controladores. O artigo fixa $\omega=1$, de modo que só $B$ depende de $\theta$, e usa os vértices $\theta_1=0$, $\theta_2=2\pi$ com $K(\theta)=\rho_1K_1+\rho_2K_2$, $\rho_1=(2\pi-\theta)/2\pi$, $\rho_2=1-\rho_1$.
 
-A síntese usa a planta generalizada $\dot x=Ax+B_1w+B_2u$, $z=C_1x$, em que o artigo não dá $B_1$ e $C_1$; adotou-se $B_1=[0;\,I]$ e $C_1=[I\ \ 0]$. Com $X=X^{\top}>0$, $W=KX$, cada vértice deve satisfazer
+A síntese usa a planta generalizada $\dot x=Ax+B_1w+B_2u'$, $z=C_1x$, com $B_2=B$ e $u'=-u=Kx$. O artigo não fornece $B_1$ e $C_1$; adotou-se $B_1=[0;\,I]$ e $C_1=[I\ \ 0]$. Com $X=X^{\top}>0$ e $W=KX$, cada vértice deve satisfazer
 \begin{equation}\label{eq:pole}
 \He(AX+B_2W)+2\alpha X<0,
 \end{equation}
@@ -153,12 +150,12 @@ B_1^{\top}&-\gamma I&0\\
 C_1X&0&-\gamma I
 \end{bmatrix}<0,
 \end{equation}
-com $\He(M)=M+M^{\top}$, $\alpha=2$ e $\gamma=0{,}2039$. O artigo publica $\|K_1\|\approx25{,}01$ e $\|K_2\|\approx983{,}24$.
+com $\He(M)=M+M^{\top}$, $\alpha=2$ (taxa de decaimento) e $\gamma=0{,}2039$. O artigo publica $\|K_1\|\approx25{,}01$ e $\|K_2\|\approx983{,}24$. Note que $\alpha$ é apenas a taxa de decaimento da região de polos; o estado $x_2=\dot e+e$ tem coeficiente unitário, independente de $\alpha$.
 
 %===============================================================================
 \section{Reprodução}\label{sec:repro}
 
-\textbf{Simulink.} O sistema foi montado com S-functions (nível 1): gerador da referência circular $x_d=\cos t$, $y_d=\sin t$; estimador de $\theta$ a partir das velocidades; controlador (interpola $K$ em $\theta$ módulo $2\pi$, aplica a lei de $\tau$ e satura em $\pm10^5$ N$\cdot$m só como proteção numérica); e planta com quatro estados, $x(0)=[1;0;0;0]$. Os testes iniciais revelaram inconsistências no cálculo de $\theta$ e em \texttt{transfun}. Elas foram localizadas executando o modelo no modo \textit{Step} e acompanhando os sinais intermediários entre blocos; a correção tratou $\dot y_F/\dot x_F$ para $\dot x_F\approx0$. Com isso, o robô rastreia o círculo unitário (Fig.~\ref{fig:rep}).
+\textbf{Simulink.} O sistema foi montado com S-functions (nível 1): gerador da referência circular $x_d=\cos t$, $y_d=\sin t$; estimador de $\theta$ a partir das velocidades; controlador (interpola $K$ em $\theta$ módulo $2\pi$, aplica a lei de $\tau$ e satura em $\pm10^5$ N$\cdot$m só como proteção numérica); e planta com quatro estados, $x(0)=[2;2;0;0]$ (condição da Fig.~7 de \citet{Guo:artigo}). Os testes iniciais revelaram inconsistências no cálculo de $\theta$ e em \texttt{transfun}. Elas foram localizadas executando o modelo no modo \textit{Step} e acompanhando os sinais intermediários entre blocos; a correção tratou $\dot y_F/\dot x_F$ para $\dot x_F\approx0$. Com isso o robô rastreia o círculo unitário (Fig.~\ref{fig:rep}). Nessa implementação $\theta=\arctan(\dot y_F/\dot x_F)$ alimenta tanto o controlador quanto a planta; embora erre por $\pi$ em metade da trajetória, o erro é o mesmo nos dois blocos, de modo que a malha é autoconsistente.
 
 \figura{trajetoria_seguida_orig.png}{Reprodução: trajetória percorrida pelo robô sobre o círculo de referência.}{fig:rep}
 
@@ -169,38 +166,31 @@ com $\He(M)=M+M^{\top}$, $\alpha=2$ e $\gamma=0{,}2039$. O artigo publica $\|K_1
  \item $B(0)=B(2\pi)$: as LMIs dos vértices são idênticas, $K_1$ e $K_2$ ficam desacoplados ($\|K_2\|/\|K_1\|\approx39$) e $K(\theta)$ salta em $\theta=2\pi$.
  \item Os ganhos publicados, aplicados ao modelo $(A,B)$ acima, dão polos em $\{-294{,}2;\,-17{,}2;\,-9{,}4;\,-6{,}3\}$ em $\theta=0$ e da ordem de $-2\times10^4$ em $2\pi$, e não os relatados.
  \item Com $K=\sum\rho_jK_j$ e $B=\sum\rho_iB_i$, a malha fechada é $\sum_{i,j}\rho_i\rho_j(A+B_iK_j)$, e só os termos $i=j$ são impostos.
- \item $\arctan(\dot y/\dot x)$ perde o quadrante ($\theta$ erra por $\pi$ em metade do círculo), e o mesmo valor alimenta a planta.
+ \item $\arctan(\dot y/\dot x)$ perde o quadrante e, na reprodução, o mesmo valor alimenta a planta.
  \item $\omega=1$ é fixo, e o \texttt{feasp} só fornece o centro analítico, sem critério de otimalidade.
 \end{enumerate}
 
-%===============================================================================
 %===============================================================================
 \section{Controlador aprimorado}\label{sec:novo}
 
 \subsection{Modelo no referencial do robô}
 
-A dependência periódica em $\theta$ presente em \eqref{eq:lpv} decorre exclusivamente do jacobiano cinemático. De \eqref{eq:jac}, observa-se que $J(\theta)=R(\theta)J(0)$, em que $R(\theta)\in SO(2)$ é a matriz de rotação plana de ângulo $\theta$:
+A dependência periódica em $\theta$ em \eqref{eq:lpv} vem exclusivamente do jacobiano. De \eqref{eq:jac}, $J(\theta)=R(\theta)J(0)$, em que $R(\theta)\in SO(2)$ é a rotação plana de ângulo $\theta$ e
 \begin{equation}\label{eq:rot}
-R(\theta)=\begin{bmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{bmatrix},
-\qquad
 \dot R^{\top}=-\omega R_{90}R^{\top}.
 \end{equation}
-Aplicando a mudança de coordenadas que expressa os erros de posição e velocidade no referencial solidário ao robô $z=\mathrm{diag}(R^{\top}(\theta),R^{\top}(\theta))\,x$, obtém-se $\dot z=\mathrm{diag}(\dot R^{\top},\dot R^{\top})x+\mathrm{diag}(R^{\top},R^{\top})\dot x$. Como matrizes de rotação planas comutam com $R_{90}$ ($R^{\top}R_{90}R=R_{90}$) e $R^{\top}J(\theta)=J(0)$, o termo $\omega R_{90}z_2$ cancela-se no segundo bloco de estados e a dinâmica do erro reduz-se a
+Expressando os erros no referencial do robô, $z=\mathrm{diag}(R^{\top}(\theta),R^{\top}(\theta))\,x$, e usando $R^{\top}R_{90}R=R_{90}$ e $R^{\top}J(\theta)=J(0)$, o termo $\omega R_{90}$ do segundo bloco cancela-se e
 \begin{equation}\label{eq:Az}
-\dot z=A(\omega)z-Bu,\qquad A(\omega)=\begin{bmatrix}-(N+I)&I\\-(N+I)&I\end{bmatrix},
+\dot z=A(\omega)z-Bu,\quad A(\omega)=\begin{bmatrix}-(N+I)&I\\-(N+I)&I\end{bmatrix},
 \end{equation}
-com $N=\omega R_{90}$ e matriz de entrada $B=[0;\,J(0)M_1^{-1}]$ \emph{constante}. Essa transformação elimina completamente a variável $\theta$ da síntese e concentra toda a variação paramétrica em um único escalar físico, a velocidade angular $\omega$ dada por \eqref{eq:thetadot}, que entra de forma afim em $A(\omega)$.
+com $N=\omega R_{90}$ e $B=[0;\,J(0)M_1^{-1}]$ \emph{constante}. A variável $\theta$ sai da síntese e toda a variação paramétrica se concentra em um escalar físico, a velocidade angular $\omega$ de \eqref{eq:thetadot}, que entra de forma afim em $A(\omega)$.
 
-Para contemplar variações em torno do regime nominal da trajetória circular ($\omega=1$ rad/s), adota-se a faixa de projeto $\omega\in[\omega_1,\omega_3]=[0{,}5;\,1{,}5]$ rad/s com um vértice interior assimétrico em $\omega_2=0{,}8$ rad/s, compondo o conjunto de vértices
-\[
-\mathcal{W}=\{\omega_1,\,\omega_2,\,\omega_3\}=\{0{,}5;\,0{,}8;\,1{,}5\}.
-\]
-A escolha assimétrica particiona a faixa em dois subintervalos desiguais ($[0{,}5;\,0{,}8]$, de largura $0{,}3$ rad/s, e $[0{,}8;\,1{,}5]$, de largura $0{,}7$ rad/s), concentrando maior resolução na região de menor curvatura sem impor simetria artificial em torno de $\omega=1$. Sejam $A_i=A(\omega_i)$ e $K_i$ os respectivos ganhos de vértice ($i=1,2,3$). Define-se o agendamento convexo contínuo por partes:
+Para contemplar variações em torno do regime nominal da trajetória circular ($\omega=1$ rad/s), adota-se $\omega\in[0{,}5;\,1{,}5]$ rad/s com vértice interior assimétrico em $\omega_2=0{,}8$ rad/s, isto é, $\mathcal{W}=\{\omega_1,\omega_2,\omega_3\}=\{0{,}5;\,0{,}8;\,1{,}5\}$. Sejam $A_i=A(\omega_i)$ e $K_i$ os ganhos de vértice. O agendamento convexo contínuo por partes é
 \begin{equation}\label{eq:sched}
 A(\omega)=\sum_{i=1}^{3}\lambda_i(\omega)A_i,\qquad
 K(\omega)=\sum_{i=1}^{3}\lambda_i(\omega)K_i,
 \end{equation}
-com $\lambda_i(\omega)\ge0$, $\sum_{i=1}^{3}\lambda_i(\omega)=1$, dados por
+com $\lambda_i\ge0$, $\sum_i\lambda_i=1$ e
 \begin{equation}\label{eq:lambda}
 (\lambda_1,\lambda_2,\lambda_3)=
 \begin{cases}
@@ -210,10 +200,11 @@ com $\lambda_i(\omega)\ge0$, $\sum_{i=1}^{3}\lambda_i(\omega)=1$, dados por
 (0,\,0,\,1), & \omega\ge\omega_3,
 \end{cases}
 \end{equation}
-em que $s_1=(\omega-\omega_1)/(\omega_2-\omega_1)$ e $s_2=(\omega-\omega_2)/(\omega_3-\omega_2)$. Dentro da faixa $[\omega_1,\omega_3]$, a identidade $\sum_i\lambda_i(\omega)\omega_i=\omega$ garante representação exata da matriz $A(\omega)$; fora dela, os pesos saturam nos vértices extremos sem saltos. A lei de controle aplicada é $u_c=-K(\omega)z$ e o torque resultante é $\tau=u_c+M_2\ddot q_{1d}+V_2\dot q_{1d}$, com $V_2=-M_2\,\omega R_{90}$.
+em que $s_1=(\omega-\omega_1)/(\omega_2-\omega_1)$ e $s_2=(\omega-\omega_2)/(\omega_3-\omega_2)$. Dentro da faixa, $\sum_i\lambda_i\omega_i=\omega$ garante representação exata de $A(\omega)$; fora dela, os pesos saturam nos vértices extremos sem saltos. A lei de controle é $u=-K(\omega)z$ e $\tau=u+M_2\ddot q_{1d}+V_2\dot q_{1d}$, com $V_2=-M_2\,\omega R_{90}$.
+
 \subsection{LMIs com termos cruzados}
 
-Sejam $N_v=3$ o número de vértices de $\mathcal{W}$, $X=X^{\top}>0$ uma matriz de Lyapunov comum, $H_j=K_jX$ ($j=1,\dots,N_v$), $B_w=[0;\,I]$ e $C_z=[I\ \ 0]$ (mantendo a escolha de entradas e saídas de desempenho adotada na reprodução). Definem-se, para $i,j\in\{1,\dots,N_v\}$, as expressões matriciais
+Sejam $N_v=3$, $X=X^{\top}>0$ uma matriz de Lyapunov comum, $H_j=K_jX$, $B_w=[0;\,I]$ e $C_z=[I\ \ 0]$ (as mesmas escolhas da reprodução). Para $i,j\in\{1,\dots,N_v\}$, defina
 \begin{equation}\label{eq:Pi}
 \Pi_{ij}=\He(A_iX+BH_j)+2\alpha X,
 \end{equation}
@@ -228,177 +219,150 @@ C_zX&0&-\gamma I
 \begin{lema}\label{lem:cruz}
 Se existirem $X=X^{\top}>0$ e $H_1,\dots,H_{N_v}$ tais que
 \begin{equation}\label{eq:lmi_diag}
-\Pi_{ii}<0,\qquad \Theta_{ii}<0,\qquad i=1,\dots,N_v,
+\Pi_{ii}<0,\quad \Theta_{ii}<0,\quad i=1,\dots,N_v,
 \end{equation}
 \begin{equation}\label{eq:lmi_cruz}
-\Pi_{ij}+\Pi_{ji}<0,\qquad \Theta_{ij}+\Theta_{ji}<0,\qquad 1\le i<j\le N_v,
+\begin{gathered}
+\Pi_{ij}+\Pi_{ji}<0,\\
+\Theta_{ij}+\Theta_{ji}<0,\quad 1\le i<j\le N_v,
+\end{gathered}
 \end{equation}
-então, com ganhos de vértice $K_j=H_jX^{-1}$ e qualquer agendamento convexo $A(\lambda)=\sum_{i=1}^{N_v}\lambda_i A_i$, $K(\lambda)=\sum_{j=1}^{N_v}\lambda_j K_j$ ($\lambda_i\ge0$, $\sum_{i=1}^{N_v}\lambda_i=1$), a malha fechada $\dot z=\bigl(A(\lambda)+BK(\lambda)\bigr)z+B_ww$ satisfaz $\dot V\le-2\alpha V$ (para $w=0$ e $V(z)=z^{\top}X^{-1}z$) e possui ganho $\mathcal{L}_2$ induzido de $w$ para $C_zz$ limitado por $\gamma$, para qualquer trajetória admissível $\omega(t)$ na faixa de projeto.
+então, com $K_j=H_jX^{-1}$ e qualquer agendamento convexo $A(\lambda)=\sum_i\lambda_iA_i$, $K(\lambda)=\sum_j\lambda_jK_j$, a malha fechada $\dot z=\bigl(A(\lambda)+BK(\lambda)\bigr)z+B_ww$ satisfaz $\dot V\le-2\alpha V$ (com $w=0$ e $V=z^{\top}X^{-1}z$) e tem ganho $\mathcal{L}_2$ induzido de $w$ para $C_zz$ limitado por $\gamma$, para qualquer trajetória $\omega(t)$ na faixa de projeto.
 \end{lema}
 
 \begin{prova}
-Pela dupla soma convexa e agrupando os termos diagonais e fora da diagonal,
-\[
-\sum_{i=1}^{N_v}\sum_{j=1}^{N_v}\lambda_i\lambda_j\Pi_{ij}
-=\sum_{i=1}^{N_v}\lambda_i^2\Pi_{ii}
-+\sum_{1\le i<j\le N_v}\lambda_i\lambda_j(\Pi_{ij}+\Pi_{ji})<0,
-\]
-pois $\lambda_i\ge0$ e ao menos um $\lambda_i$ é estritamente positivo (já que $\sum_i\lambda_i=1$). Usando $\sum_i\lambda_i=\sum_j\lambda_j=1$ e $H_j=K_jX$, o lado esquerdo simplifica-se para $\He\!\bigl((A(\lambda)+BK(\lambda))X\bigr)+2\alpha X<0$. Aplicando a transformação de congruência com $P=X^{-1}$, obtém-se $\He\!\bigl(PA_{cl}(\lambda)\bigr)+2\alpha P<0$, onde $A_{cl}(\lambda)=A(\lambda)+BK(\lambda)$, o que garante $\dot V=z^{\top}\He(PA_{cl})z\le-2\alpha V$ para $V=z^{\top}Pz$.
+Pela dupla soma convexa,
+\begin{multline*}
+\sum_{i,j}\lambda_i\lambda_j\Pi_{ij}
+=\sum_{i}\lambda_i^2\Pi_{ii}\\
++\sum_{i<j}\lambda_i\lambda_j(\Pi_{ij}+\Pi_{ji})<0,
+\end{multline*}
+pois $\lambda_i\ge0$ e algum $\lambda_i>0$. Como $\sum_i\lambda_i=\sum_j\lambda_j=1$ e $H_j=K_jX$, o lado esquerdo é $\He\!\bigl((A(\lambda)+BK(\lambda))X\bigr)+2\alpha X$. A congruência com $P=X^{-1}$ dá $\He(PA_{cl})+2\alpha P<0$, com $A_{cl}=A(\lambda)+BK(\lambda)$, ou seja, $\dot V\le-2\alpha V$.
 
-De modo análogo, em $\Theta_{ij}$, os blocos independentes de $(i,j)$ são multiplicados por $\sum_{i,j}\lambda_i\lambda_j=\bigl(\sum_i\lambda_i\bigr)^2=1$, e os blocos lineares em $i$ ou $j$ recompõem $A(\lambda)X$, $BH(\lambda)$, $XC_z^{\top}$ e $C_zX$. Assim, \eqref{eq:lmi_diag}--\eqref{eq:lmi_cruz} implicam $\sum_{i,j}\lambda_i\lambda_j\Theta_{ij}<0$. Aplicando a congruência $\mathrm{diag}(P,I,I)$ e o complemento de Schur ao último bloco $-\gamma I$, obtém-se
+Do mesmo modo, $\sum_{i,j}\lambda_i\lambda_j\Theta_{ij}<0$. Aplicando a congruência $\mathrm{diag}(P,I,I)$ e o complemento de Schur ao último bloco,
 \[
 \begin{bmatrix}
 \He(PA_{cl})+\gamma^{-1}C_z^{\top}C_z & PB_w\\
 B_w^{\top}P & -\gamma I
 \end{bmatrix}<0,
 \]
-que, pré e pós-multiplicada por $[z^{\top}\ w^{\top}]^{\top}$, resulta em $\frac{\mathrm{d}}{\mathrm{d}t}(\gamma V)+\|C_zz\|^2-\gamma^2\|w\|^2<0$ e, portanto, no limitante $\mathcal{L}_2$ menor ou igual a $\gamma$ (com condição inicial nula). Como $X$ é constante e comum a todos os vértices, a certificação independe da taxa de variação $\dot\omega(t)$.
+que, multiplicada por $[z^{\top}\ w^{\top}]^{\top}$ e por $\gamma$, resulta em $\gamma\dot V+\|C_zz\|^2-\gamma^2\|w\|^2<0$ e, com condição inicial nula, no limitante $\mathcal{L}_2\le\gamma$. Como $X$ é constante e comum, a certificação independe de $\dot\omega(t)$.
 \end{prova}
 
-Diferentemente da formulação original, que verificava apenas os termos $i=j$, as desigualdades \eqref{eq:lmi_cruz} são impostas para \emph{todos} os pares distintos: com $N_v=3$, os pares $(1,2)$, $(1,3)$ e $(2,3)$, totalizando $N_v(N_v+1)/2=6$ desigualdades de decaimento e $6$ do lema do limitado real. Essa condição certifica simultaneamente interpolações por trechos consecutivos (em que apenas $(1,2)$ e $(2,3)$ atuam, pois $\lambda_1\lambda_3=0$) e combinações convexas gerais envolvendo os extremos $\omega_1$ e $\omega_3$. O preço dessa garantia adicional é um pequeno aumento no número de LMIs e na dimensão do problema semidefinido resolvido numericamente.
+Diferentemente da formulação original, que só verificava $i=j$, as desigualdades \eqref{eq:lmi_cruz} valem para todos os pares: com $N_v=3$, são $3$ condições diagonais e $3$ cruzadas de cada tipo, ou seja, $6$ de decaimento e $6$ do limitado real. Elas cobrem tanto a interpolação por trechos (em que só $(1,2)$ e $(2,3)$ atuam, pois $\lambda_1\lambda_3=0$) quanto combinações gerais.
 
 \subsection{Procedimento em dois estágios}
 
-A imposição isolada de estabilidade e desempenho $H_\infty$ não restringe a magnitude dos ganhos de realimentação, permitindo soluções excessivamente agressivas (como ocorreu na reprodução de \citet{Guo:artigo}, em que $\|K_2\|\approx983$). Para controlar esse esforço de forma convexa, impõe-se o condicionamento $\eta I\preceq X\preceq x_{\max}I$ e resolvem-se dois problemas sequenciais:
-
+Estabilidade e desempenho $H_\infty$ isolados não limitam a magnitude dos ganhos, e permitem soluções agressivas, como os ganhos publicados ($\|K_2\|\approx983$). Para controlar o esforço de forma convexa, impõe-se $\eta I\preceq X\preceq x_{\max}I$ e resolvem-se dois problemas em sequência:
 \begin{enumerate}
- \item \textbf{Estágio 1 (minimização do limitante $H_\infty$):}
+ \item \textbf{Estágio 1:}
  \begin{equation}\label{eq:est1}
- \gamma^{\star}=\min_{\gamma,\,X,\,H_1,\dots,H_{N_v}}\ \gamma\quad\text{s.a. Lema~\ref{lem:cruz} e }\eta I\preceq X\preceq x_{\max}I.
+ \gamma^{\star}=\min_{\gamma,X,H_j}\gamma\ \ \text{s.a. Lema~\ref{lem:cruz} e }\eta I\preceq X\preceq x_{\max}I.
  \end{equation}
- \item \textbf{Estágio 2 (regularização da norma dos ganhos):} fixando uma folga relativa $\delta>0$ sobre o ótimo obtido, isto é, $\gamma=(1+\delta)\gamma^{\star}$, minimiza-se um limitante escalar $t$ para as variáveis $H_j$:
+ \item \textbf{Estágio 2:} com folga $\delta>0$, $\gamma=(1+\delta)\gamma^{\star}$,
  \begin{equation}\label{eq:est2}
  \begin{aligned}
- &\min_{t,\,X,\,H_1,\dots,H_{N_v}}\ t\quad\text{s.a. Lema~\ref{lem:cruz} com }\gamma=(1+\delta)\gamma^{\star},\\
- &\eta I\preceq X\preceq x_{\max}I,\qquad
- \begin{bmatrix}tI&H_j\\H_j^{\top}&I\end{bmatrix}\succeq0,\quad j=1,\dots,N_v.
+ &\min_{t,X,H_j}\ t\quad\text{s.a. Lema~\ref{lem:cruz} com }\gamma=(1+\delta)\gamma^{\star},\\
+ &\eta I\preceq X\preceq x_{\max}I,\ \ 
+ \begin{bmatrix}tI&H_j\\H_j^{\top}&I\end{bmatrix}\succeq0,\ \ \forall j.
  \end{aligned}
  \end{equation}
 \end{enumerate}
-
-Pelo complemento de Schur, cada desigualdade matricial em \eqref{eq:est2} equivale a $H_jH_j^{\top}\preceq tI$, isto é, $\|H_j\|_2^2\le t$. Como $X\succeq\eta I$ implica $\|X^{-1}\|_2\le\eta^{-1}$, segue o limitante explícito para todos os vértices:
+Pelo complemento de Schur, a última LMI equivale a $\|H_j\|_2^2\le t$. Como $X\succeq\eta I$ implica $\|X^{-1}\|_2\le\eta^{-1}$,
 \begin{equation}\label{eq:Kbound}
-\|K_j\|_2=\|H_jX^{-1}\|_2\le\|H_j\|_2\,\|X^{-1}\|_2\le\frac{\sqrt{t}}{\eta},\quad j=1,\dots,N_v.
+\|K_j\|_2\le\|H_j\|_2\,\|X^{-1}\|_2\le\sqrt{t}/\eta .
 \end{equation}
-Por ser sub-ótimo em $\gamma$ apenas pela fração $\delta$, o segundo estágio troca uma margem pequena de atenuação de perturbação por uma redução direta da agressividade do ganho (e, indiretamente, do pico de torque). Trata-se de uma formulação puramente convexa, que evita a inclusão de penalização quadrática no controle (peso $R_u$) — recurso que conflita com a redução do custo $H_\infty$.
+Limitar a norma dos elementos de $K_j=H_jX^{-1}$ diretamente não é convexo por causa de $X^{-1}$; por isso se limita $H_j$ e se impõe $X\succeq\eta I$. O procedimento evita a penalização quadrática do controle (peso $R_u$), que conflita com a redução do custo $H_\infty$.
 
-Nos experimentos apresentados, adotaram-se $\alpha=2$, $\eta=10^{-1}$, $x_{\max}=10^2$, $\delta=0{,}25$ e tolerância $\epsilon=10^{-5}$ na conversão das desigualdades estritas em não estritas. O aumento de $\eta$ (de $10^{-2}$, usado na reprodução, para $10^{-1}$) desempenha papel decisivo em \eqref{eq:Kbound}, limitando $\|X^{-1}\|$ e evitando ganhos mal condicionados. Os problemas foram modelados em YALMIP \citep{Lofberg:04} e resolvidos com o solver SeDuMi \citep{Sturm:99}.
+Adotaram-se $\alpha=2$, $\eta=10^{-1}$, $x_{\max}=10^2$, $\delta=0{,}25$ e $\epsilon=10^{-5}$ na conversão das desigualdades estritas. Os problemas foram modelados em YALMIP \citep{Lofberg:04} e resolvidos com SeDuMi \citep{Sturm:99}.
 
 \subsection{Implementação}
 
-Na reprodução original, a planta possuía quatro estados ($[x_F,y_F,\dot x_F,\dot y_F]^{\top}$) e a orientação $\theta$ era estimada por $\arctan(\dot y_F/\dot x_F)$, sujeita a salto de $\pi$ em metade da circunferência. No projeto aprimorado, a planta passa a ter cinco estados,
-\[
-x_p=[x_F,\,y_F,\,\dot x_F,\,\dot y_F,\,\theta]^{\top},
-\]
-incorporando a equação diferencial $\dot\theta=\omega$, com $\omega$ obtido da restrição de rolamento puro \eqref{eq:thetadot}. A integração direta de $\theta$ elimina a perda de quadrante, a divisão por $\dot x_F$ e qualquer divergência entre o ângulo utilizado no jacobiano da planta e o ângulo empregado pelo controlador na transformação $z=\mathrm{diag}(R^{\top},R^{\top})x$.
+Na reprodução, a planta tinha quatro estados e $\theta$ era estimado por $\arctan(\dot y_F/\dot x_F)$. No projeto aprimorado, a planta tem cinco estados, $x_p=[x_F,\,y_F,\,\dot x_F,\,\dot y_F,\,\theta]^{\top}$, com $\dot\theta=\omega$ dado por \eqref{eq:thetadot}. Isso elimina a perda de quadrante e qualquer divergência entre o ângulo do jacobiano da planta e o da transformação $z=\mathrm{diag}(R^{\top},R^{\top})x$ no controlador.
 
-O código MATLAB foi modularizado em três arquivos, separando a interface principal, a orquestração do experimento e a biblioteca do modelo:
+O código MATLAB tem três arquivos:
 \begin{itemize}
- \item \textbf{\texttt{melhorias\_lpv.m} (interface principal):} atua como porta de entrada do código, reunindo as chamadas de execução completa (\texttt{run}), geração da referência (\texttt{ref}), dinâmica da planta (\texttt{plant}) e lei de controle (\texttt{ctrl}).
- \item \textbf{\texttt{melhorias\_lpv\_run.m} (fluxo do estudo):} coordena todas as etapas numéricas e gráficas por meio das rotinas \texttt{melhorias\_lpv\_synth} (síntese em dois estágios \eqref{eq:est1}--\eqref{eq:est2} sobre $\mathcal{W}=\{0{,}5;\,0{,}8;\,1{,}5\}$ rad/s), \texttt{melhorias\_lpv\_verify} (verificação de estabilidade, norma $\|K(\omega)\|_2$ e continuidade), \texttt{melhorias\_lpv\_compare\_sim} (comparação direta das simulações dos dois controladores, com \texttt{ode15s}), \texttt{melhorias\_lpv\_build\_simulink} (montagem programática do modelo em Simulink), \texttt{melhorias\_lpv\_run\_simulink} (execução e leitura dos sinais registrados: \texttt{xlog}, \texttt{taulog} e \texttt{reflog}) e \texttt{saveFigure} (exportação das figuras).
- \item \textbf{\texttt{melhorias\_lpv\_sys.m} (biblioteca do sistema):} concentra os parâmetros e matrizes do modelo (\texttt{params}, \texttt{Jac}, \texttt{AmatX}, \texttt{AmatB} e \texttt{Bbody}), as funções de agendamento de ganhos (\texttt{sched\_new} e \texttt{sched\_paper}), as implementações centrais da planta, da referência e do controle (\texttt{plant\_fcn}, \texttt{ref\_fcn} e \texttt{ctrl\_core}) e a construção das restrições de desempenho $H_\infty$ (\texttt{local\_hinf}).
+ \item \texttt{melhorias\_lpv.m}: interface principal (modos \texttt{run}, \texttt{ref}, \texttt{plant} e \texttt{ctrl});
+ \item \texttt{melhorias\_lpv\_run.m}: fluxo do estudo, com as rotinas \texttt{synth} (síntese em dois estágios \eqref{eq:est1}--\eqref{eq:est2} sobre $\mathcal{W}$), \texttt{verify} (varredura espectral e normas), \texttt{compare\_sim} (simulação dos dois controladores com \texttt{ode15s}), \texttt{build\_simulink} e \texttt{run\_simulink};
+ \item \texttt{melhorias\_lpv\_sys.m}: parâmetros e matrizes do modelo, agendamentos (\texttt{sched\_new}, \texttt{sched\_paper}), planta, referência, controle e restrições $H_\infty$.
 \end{itemize}
-
-Na rotina \texttt{sched\_new}, o agendamento \eqref{eq:sched}--\eqref{eq:lambda} pressupõe o vetor de vértices \texttt{ws} em ordem crescente, satura o ganho nos extremos para $\omega\le\omega_1$ ou $\omega\ge\omega_3$ e aplica interpolação linear contínua por trechos entre vértices consecutivos no interior da faixa. Já \texttt{sched\_paper} preserva o agendamento e os ganhos publicados por \citet{Guo:artigo}, permitindo avaliá-los sobre a mesma planta de cinco estados e a mesma referência.
-
-No ambiente Simulink, o modelo \texttt{melhorias\_lpv\_sim} (Fig.~\ref{fig:planta}) é estruturado com blocos \textit{Interpreted MATLAB Function} para referência, controlador e planta, além de um integrador inicializado em $x_0=[2;\,2;\,0;\,0;\,0]^{\top}$ (mesma condição da Fig.~7 de \citet{Guo:artigo}), garantindo reprodutibilidade entre a síntese LMI, a verificação numérica e a simulação temporal.
+A rotina \texttt{sched\_new} implementa \eqref{eq:sched}--\eqref{eq:lambda}, e \texttt{sched\_paper} mantém o agendamento e os ganhos publicados, avaliados sobre a mesma planta de cinco estados e a mesma referência. No Simulink, o modelo \texttt{melhorias\_lpv\_sim} (Fig.~\ref{fig:planta}) usa blocos \textit{Interpreted MATLAB Function} e um integrador com $x_0=[2;\,2;\,0;\,0;\,0]^{\top}$.
 
 \figura{planta.png}{Diagrama de blocos da malha fechada implementada em Simulink (\texttt{melhorias\_lpv\_sim}).}{fig:planta}
+
+%===============================================================================
 \section{Resultados}\label{sec:res}
 
-\textbf{Síntese e condicionamento numérico.} A síntese do controlador proposto em dois estágios, com $N_v=3$ vértices ($\mathcal{W}=\{0{,}5;\,0{,}8;\,1{,}5\}$ rad/s), $\alpha=2$ e $\eta=10^{-1}$, obteve no estágio~1 o valor ótimo $\gamma^{\star}=0{,}0045$ e, no estágio~2 ($\delta=0{,}25$), o limitante garantido $\gamma=0{,}0057$ (diferença mínima em relação a $1{,}25\times0{,}0045=0{,}005625$ devida ao arredondamento de $\gamma^{\star}$ na exibição). As normas espectrais dos ganhos sintetizados nos vértices foram
-\[
-\|K(\omega=0{,}50)\|_2 = 53{,}076,
-\quad
-\|K(\omega=0{,}80)\|_2 = 53{,}096,
-\]
-\[
-\qquad
-\|K(\omega=1{,}50)\|_2 = 53{,}135.
-\]
+\textbf{Síntese.} Com $N_v=3$ vértices, $\alpha=2$ e $\eta=10^{-1}$, o estágio~1 deu $\gamma^{\star}=0{,}0045$ e o estágio~2 ($\delta=0{,}25$), $\gamma=0{,}0057$. As normas dos ganhos de vértice foram $\|K(0{,}50)\|_2=53{,}076$, $\|K(0{,}80)\|_2=53{,}096$ e $\|K(1{,}50)\|_2=53{,}135$, variando menos de $0{,}12\%$. O diagnóstico da síntese mostra que isso reflete o limitante e não uma propriedade da planta: o ótimo do estágio~2 foi $t^{\star}=991{,}4$ e os três $\|H_j\|_2$ valem $31{,}49=\sqrt{t^{\star}}$, ou seja, o mesmo limitante está ativo nos três vértices, com $X$ comum. O majorante \eqref{eq:Kbound}, $\sqrt{t^{\star}}/\eta=314{,}9$, é conservador frente aos $53{,}1$ obtidos, porque os autovalores de $X$ são $\{0{,}1;\,0{,}1;\,67{,}7;\,100\}$, isto é, duas direções em $\eta$ e uma em $x_{\max}$. Assim, $\gamma^{\star}$ e $\|K\|$ dependem de $\eta$ e $x_{\max}$, cuja sensibilidade não foi explorada (Seção~\ref{sec:conc}). O SeDuMi emitiu aviso de posto deficiente (\texttt{rank = 32}), por isso a solução foi validada de forma independente pela varredura espectral e pela simulação.
 
-Um bom indicativo de que o projeto obteve exito pode ser visto em Fig.~\ref{fig:trajetoria-seguida}, que mostra a trajetória percorrida pelo robô na simulação temporal com o controlador aprimorado.
-
-\figura{fig-trajetoria-seguida.png}{Trajetoria seguida na simulação.}{fig:trajetoria-seguida}
-
-Dois aspectos merecem destaque. Primeiro, diferentemente do projeto original — cujos ganhos publicados exibem $\|K_1\|\approx25{,}01$ e $\|K_2\|\approx983{,}24$ (razão de aproximadamente $39$ vezes entre os dois vértices) —, os três ganhos obtidos aqui variam menos de $0{,}12\%$ ao longo de toda a faixa de projeto, com perfil suave e fisicamente coerente. Segundo, o ganho do vértice interior ficou praticamente colinear com os extremos: uma interpolação puramente linear entre $\|K(0{,}50)\|$ e $\|K(1{,}50)\|$ em $30\%$ do intervalo resultaria em $53{,}094$, apenas $0{,}002$ abaixo do valor obtido ($53{,}096$). Esse comportamento decorre diretamente do fato de $A(\omega)$ ser afim em uma única variável escalar e de o estágio~2 minimizar um único limitante escalar $t$ para os três vértices com uma mesma matriz $X$.
-
-Do ponto de vista numérico, o solver SeDuMi emitiu aviso de posto deficiente (\texttt{rank = 32}, \texttt{tol = 5,87e-10}), refletindo o aumento de variáveis e restrições em relação à versão preliminar de dois vértices (\texttt{rank = 25}, \texttt{tol = 2,63e-10}) e a presença de desigualdades estritas com margem pequena ($\epsilon=10^{-5}$). Diante desse aviso, a solução não foi aceita apenas pela saída do otimizador, mas validada de forma independente pela rotina de verificação espectral e por simulação temporal no domínio do tempo.
-
-\textbf{Verificação paramétrica.} A estabilidade e a norma dos ganhos foram verificadas em uma malha ampliada $\omega\in[-3,\,3]$ rad/s ($25$ pontos) — extrapolando intencionalmente a faixa de síntese $[0{,}5;\,1{,}5]$ para testar o efeito da saturação de $\lambda_i(\omega)$ nos extremos — e, para o controlador de \citet{Guo:artigo}, no produto cartesiano $\theta\in[0,2\pi]$ ($361$ pontos) $\times$ $\omega$. A Tabela~\ref{tb:comp} reúne as métricas obtidas e a Fig.~\ref{fig:verificacao_ganhos} compara a estabilidade e a norma do controlador ao longo da varredura.
+\textbf{Verificação paramétrica.} Os autovalores de malha fechada foram avaliados em $\omega\in[-3,\,3]$ rad/s, extrapolando de propósito a faixa de síntese $[0{,}5;\,1{,}5]$; para o controlador de \citet{Guo:artigo}, em $\theta\in[0,2\pi]$ ($361$ pontos) $\times$ $\omega$ ($25$ pontos). A Tabela~\ref{tb:comp} e a Fig.~\ref{fig:verificacao_ganhos} resumem os resultados.
 
 \begin{table*}[t]
 \begin{center}
-\caption{Comparação quantitativa entre o controlador reproduzido de \citet{Guo:artigo} e o controlador aprimorado ($N_v=3$, $\mathcal{W}=\{0{,}5;\,0{,}8;\,1{,}5\}$ rad/s).}\label{tb:comp}
+\caption{Controlador reproduzido de \citet{Guo:artigo} e controlador aprimorado ($\mathcal{W}=\{0{,}5;\,0{,}8;\,1{,}5\}$ rad/s). Varredura: $\omega\in[-3,3]$ rad/s. Simulação: \texttt{ode15s}, $t_f=7$ s, $x_0=[2;2;0;0;0]$, mesma referência e mesma planta para as duas colunas.}\label{tb:comp}
 \begin{tabular}{lcc}
 Métrica & Artigo (reproduzido) & Aprimorado \\\hline
 $\max\mathrm{Re}\,\lambda(A_{cl})$ na varredura (meta: $<-2$) & $10997{,}348$ & $-6{,}276$ \\
 $\max\|K\|_2$ na varredura & $980{,}58$ & $53{,}13$ \\
 $\gamma$ garantido (ou reportado) & $0{,}2039$ (reportado) & $0{,}0057$ ($\gamma^{\star}=0{,}0045$) \\
 Salto de $K$ em $\theta=2\pi$ & $9{,}60\times10^2$ & $0$ (por construção) \\
-$\max\|\tau\|_2$ na simulação [N$\cdot$m] & $10^5$ & $140{,}751$ \\
-$\tau_{\max}$ por canal [N$\cdot$m] & $[840;\ 10^5]$ & $[94{,}900;\ 107{,}514]$ \\
-Erro RMS em regime ($t>3$ s) & $4{,}253035$ & $0{,}0034$ \\ \hline
+$\max\|\tau\|_2$ na simulação [N$\cdot$m] & $8{,}88\times10^{4}$ & $137{,}4$ \\
+Erro RMS de posição em regime ($t>3$ s) [m] & $\approx2\times10^{-4}$ & $\approx1\times10^{-4}$ \\ \hline
 \end{tabular}
 \end{center}
 \end{table*}
 
-\figura{verificacao_ganhos.png}{Verificação dos ganhos na varredura paramétrica: estabilidade (parte real dos autovalores) e norma do controlador para o método proposto e para o controlador do artigo.}{fig:verificacao_ganhos}
+\figura{verificacao_ganhos.png}{Varredura paramétrica: estabilidade (parte real dos autovalores) e norma do ganho para o método proposto e para o controlador do artigo.}{fig:verificacao_ganhos}
 
-Os números da Tabela~\ref{tb:comp} evidenciam três contrastes principais:
+Três pontos se destacam:
 \begin{itemize}
- \item \textbf{Estabilidade na varredura:} o controlador aprimorado manteve todos os autovalores congelados com parte real $\le -6{,}276$ em toda a faixa $\omega\in[-3,\,3]$, satisfazendo com folga superior a três vezes a taxa de decaimento exigida ($\alpha=2$), mesmo fora da faixa de projeto. Já o controlador reproduzido de \citet{Guo:artigo} apresentou autovalores no semiplano direito aberto ($\max\mathrm{Re}\,\lambda=10997{,}348$), confirmando que a ausência de termos cruzados e o desacoplamento dos vértices comprometem severamente a malha fechada fora das condições nominais avaliadas originalmente.
- \item \textbf{Norma e continuidade do ganho:} a regularização do estágio~2 combinada a $\eta=10^{-1}$ reduziu $\max\|K\|_2$ de $980{,}58$ para $53{,}13$ (redução de aproximadamente $94{,}6\%$, ou cerca de $18{,}5$ vezes menor) e eliminou completamente o salto de $9{,}60\times10^2$ em $\theta=2\pi$, pois o ganho agendado em $\omega$ não depende da orientação.
- \item \textbf{Interpretação de $\gamma$:} convém ressaltar que a comparação direta entre $\gamma=0{,}0057$ (aprimorado) e $\gamma=0{,}2039$ (reportado por \citet{Guo:artigo}) deve ser feita com cautela, uma vez que o artigo original não explicita as matrizes $B_1$ e $C_1$ usadas na planta generalizada. Quando avaliado com as mesmas matrizes adotadas aqui ($B_1=[0;\,I]$, $C_1=[I\ \ 0]$), o controlador original atingiu $\max\|T_{wz}\|_\infty=0{,}0066$ na varredura — da mesma ordem de grandeza do limitante garantido pelo novo projeto, porém à custa de ganhos quase vinte vezes maiores e perda de estabilidade em parte da grade $(\theta,\omega)$.
+ \item \textbf{Estabilidade na varredura:} o controlador aprimorado mantém todos os autovalores congelados com parte real $\le-6{,}276$ em toda a faixa, mais de três vezes a taxa exigida ($\alpha=2$), mesmo fora da faixa de projeto. O do artigo apresenta autovalores no semiplano direito ($\max\mathrm{Re}\,\lambda=10997{,}348$). Como o ganho $H_\infty$ do artigo em $\omega=1$ é finito para todo $\theta$ ($\max\|T_{wz}\|_\infty=0{,}0066$, calculado com as mesmas $B_1$ e $C_1$ adotadas aqui), esse controlador é estável em $\omega=1$ para todo $\theta$: a perda de estabilidade ocorre só para $\omega\neq1$, valor que o projeto original fixou. Trata-se, portanto, de falta de robustez a $\omega$, e não de falha no ponto nominal.
+ \item \textbf{Norma e continuidade do ganho:} $\max\|K\|_2$ cai de $980{,}58$ para $53{,}13$ ($-94{,}6\%$, cerca de $18{,}5$ vezes), e o salto de $9{,}60\times10^2$ em $\theta=2\pi$ desaparece, pois o ganho agendado em $\omega$ não depende da orientação.
+ \item \textbf{Interpretação de $\gamma$:} como \citet{Guo:artigo} não explicitam $B_1$ e $C_1$, $\gamma=0{,}2039$ não é comensurável com $\gamma=0{,}0057$. Com as mesmas matrizes, o artigo atinge $0{,}0066$ em $\omega=1$, da mesma ordem do limitante aqui garantido, porém com ganhos quase vinte vezes maiores.
 \end{itemize}
 
-\textbf{Simulação temporal.} A simulação no Simulink foi executada com referência circular $x_d=\cos t$, $y_d=\sin t$, horizonte $t_f=7$ s e condição inicial $x_0=[2;\,2;\,0;\,0;\,0]^{\top}$, gerando $355$ amostras de passo variável (\texttt{xlog} $355\times5$, \texttt{taulog} $355\times2$ e \texttt{reflog} $355\times6$). Com o controlador aprimorado, o vetor de estados final em $t_f=7$ s foi
+\textbf{Simulação temporal.} Na simulação da Tabela~\ref{tb:comp} (\texttt{ode15s}, $t_f=7$ s), os dois controladores rastreiam o círculo com erro RMS de posição da ordem de $10^{-4}$ m após o transitório. A diferença está no esforço: o pico de $\|\tau\|_2$ é $8{,}88\times10^{4}$ N$\cdot$m no controlador do artigo e $137{,}4$ N$\cdot$m no aprimorado, uma redução de cerca de $650$ vezes ($-99{,}85\%$). O pico do artigo é consistente com a perda de estabilidade do projeto original fora de $\omega=1$ durante o transitório inicial, a partir de um erro de $\approx2{,}2$ m.
+
+A simulação no Simulink confirma o resultado do controlador aprimorado: $335$ amostras de passo variável, $\tau_{\max}=[92{,}465;\ 105{,}095]$ N$\cdot$m por canal, $\|\tau\|_{\max}=137{,}390$ N$\cdot$m e erro RMS de posição para $t>3$ s de $10^{-4}$ m. O estado final em $t_f=7$ s é
 \[
-x_f=[-0{,}8390;\,-0{,}5440;\,0{,}5433;\,-0{,}8381;\,11{,}5339]^{\top}.
+x_f=[0{,}7539;\,0{,}6569;\,-0{,}6577;\,0{,}7564;\,8{,}5327]^{\top},
 \]
-Comparando com a referência analítica em $t=7$ s — posição $[x_d,\,y_d]^{\top}=[\cos 7,\,\sin 7]^{\top}\approx[-0{,}8391,\,-0{,}5440]^{\top}$ m e velocidade $[\dot x_d,\,\dot y_d]^{\top}\approx[0{,}5440,\,-0{,}8391]^{\top}$ m/s —, verifica-se que o erro final de posição é da ordem de $10^{-4}$ m e o erro final de velocidade é da ordem de $10^{-3}$ m/s. Além disso, a orientação final $\theta_f=11{,}5339$ rad confirma a consistência física da planta de cinco estados: como o ponto de referência $F$ está deslocado $d=0{,}037$ m à frente do eixo das rodas, a restrição não holonômica \eqref{eq:thetadot} em trajetória circular unitária ($\omega=1$ rad/s) impõe um ângulo de escorregamento geométrico $\arcsin(d\omega)\approx0{,}0370$ rad em relação à tangente ($t_f+\pi/2\approx11{,}5708$ rad), resultando exatamente em $11{,}5338$ rad.
+contra a referência $[\cos7,\,\sin7]\approx[0{,}7539;\,0{,}6570]$ m e velocidade $[-\sin7,\,\cos7]\approx[-0{,}6570;\,0{,}7539]$ m/s: o erro final é da ordem de $10^{-4}$ m em posição e de até $2{,}5\times10^{-3}$ m/s em velocidade, compatível com a tolerância relativa padrão do solver ($10^{-3}$). A orientação final confirma a consistência da planta de cinco estados: como $F$ está $d=0{,}037$ m à frente do eixo, a restrição não holonômica em trajetória circular unitária ($\omega=1$ rad/s) impõe uma defasagem geométrica $\arcsin(d\omega)\approx0{,}0370$ rad entre a orientação e a tangente, e portanto $\theta_f\approx7+\pi/2-0{,}0370=8{,}5338$ rad, contra $8{,}5327$ obtido. As Figs.~\ref{fig:trajetoria_plano} e~\ref{fig:erro_torque} mostram a trajetória no plano e o erro e a norma do torque para os dois controladores.
 
-Quanto ao esforço de atuação, o controlador aprimorado registrou pico por canal $\tau_{\max}=[94{,}900;\ 107{,}514]$ N$\cdot$m e norma máxima instantânea $\|\tau\|_{\max}=140{,}751$ N$\cdot$m (valor ligeiramente inferior a $\sqrt{94{,}900^2+107{,}514^2}\approx143{,}41$ N$\cdot$m, indicando que os picos das duas rodas não ocorrem no mesmo instante). As Figs.~\ref{fig:trajetoria_plano}, \ref{fig:erro_torque} e \ref{fig:historico_estados} ilustram, respectivamente, a trajetória no plano cartesiano, a evolução do erro de rastreamento e da norma do torque, e o histórico completo dos estados para ambos os controladores.
+\figura{trajetoria_plano.png}{Trajetória no plano para o controlador proposto e para o do artigo, sobre a referência circular.}{fig:trajetoria_plano}
 
-\figura{trajetoria_plano.png}{Trajetória no plano para o controlador proposto e para o controlador do artigo, sobre a referência circular.}{fig:trajetoria_plano}
-
-\figura{erro_torque.png}{Evolução temporal do erro de rastreamento e da norma do torque para os dois controladores.}{fig:erro_torque}
-
-\figura{historico_estados.png}{Histórico dos estados ao longo da simulação para os dois controladores.}{fig:historico_estados}
+\figura{erro_torque.png}{Erro de rastreamento e norma do torque para os dois controladores.}{fig:erro_torque}
 
 %===============================================================================
 \section{Discussão}\label{sec:disc}
 
-\textbf{Efeito de cada modificação.} Os resultados da Tabela~\ref{tb:comp} evidenciam o impacto conjunto das alterações propostas, cada uma associada a uma fragilidade diagnosticada na Seção~\ref{sec:repro}:
+\textbf{Efeito de cada modificação.}
 \begin{itemize}
- \item \textbf{Referencial do robô e agendamento em $\omega$:} a mudança de coordenadas $z=\mathrm{diag}(R^{\top},R^{\top})x$ removeu a dependência periódica em $\theta$, tornou os vértices fisicamente distintos ($\omega_1=0{,}5$, $\omega_2=0{,}8$ e $\omega_3=1{,}5$ rad/s) e eliminou integralmente o salto de $9{,}60\times10^2$ em $\theta=2\pi$.
- \item \textbf{LMIs com termos cruzados:} ao impor $\Pi_{ij}+\Pi_{ji}<0$ e $\Theta_{ij}+\Theta_{ji}<0$ para todos os pares $1\le i<j\le3$ (Lema~\ref{lem:cruz}), deixou-se de certificar apenas os vértices isolados ($i=j$), garantindo estabilidade quadrática e limitante $\mathcal{L}_2$ para qualquer combinação convexa dos ganhos dentro de $[0{,}5;\,0{,}8;\,1{,}5]$ rad/s.
- \item \textbf{Procedimento em dois estágios e condicionamento $\eta$:} o estágio~2 substituiu a penalização quadrática no controle (que atua em sentido oposto ao custo $H_\infty$) pelo limitante convexo \eqref{eq:Kbound}. Somado ao ajuste $\eta=10^{-1}$ e à folga $\delta=0{,}25$, isso reduziu $\max\|K\|_2$ de $980{,}58$ para $53{,}13$ ($-94{,}6\%$, ou cerca de $18{,}5$ vezes menor) e refletiu-se diretamente na queda do esforço de atuação.
- \item \textbf{Planta de cinco estados:} integrar $\dot\theta=\omega$ eliminou a perda de quadrante de $\arctan(\dot y_F/\dot x_F)$ e assegurou consistência entre o jacobiano da planta e a transformação de coordenadas do controlador, como corrobora a convergência de $\theta_f$ ao valor geométrico esperado.
+ \item \textbf{Referencial do robô e agendamento em $\omega$:} removeu a dependência periódica em $\theta$, tornou os vértices fisicamente distintos e eliminou o salto de $9{,}60\times10^2$ em $\theta=2\pi$.
+ \item \textbf{LMIs com termos cruzados:} o Lema~\ref{lem:cruz} certifica estabilidade quadrática e limitante $\mathcal{L}_2$ para qualquer combinação convexa dos ganhos na faixa $[0{,}5;\,1{,}5]$ rad/s, e não só nos vértices isolados.
+ \item \textbf{Dois estágios e condicionamento:} trocou a penalização quadrática (que atua contra o custo $H_\infty$) por um limitante convexo. A queda de $\max\|K\|_2$ ($980{,}58\to53{,}13$) e do pico de torque está associada a essa regularização, mas a comparação é com um controlador que perde estabilidade para $\omega\neq1$; uma ablação com o estágio~1 isolado não foi feita.
+ \item \textbf{Planta de cinco estados:} integrar $\dot\theta=\omega$ elimina a perda de quadrante e garante consistência entre planta e controlador, como corrobora $\theta_f$.
 \end{itemize}
 
-\textbf{Papel do politopo assimétrico de três vértices.} A inclusão do vértice interior $\omega_2=0{,}8$ rad/s partiu da hipótese de oferecer maior liberdade na região de menor curvatura sem impor simetria em torno de $\omega=1$ rad/s. Na prática, porém, $\|K(0{,}80)\|_2=53{,}096$ resultou praticamente colinear em relação aos extremos ($53{,}076$ e $53{,}135$), e os índices globais ($\gamma^{\star}=0{,}0045$, $\max\mathrm{Re}\,\lambda=-6{,}276$ e $\|\tau\|_{\max}=140{,}751$ N$\cdot$m) coincidiram com os da formulação preliminar de dois vértices, enquanto a dimensão numérica aumentou (aviso de posto deficiente do SeDuMi de \texttt{rank = 25} para \texttt{rank = 32}). Esse resultado é coerente com a estrutura matemática adotada: como $A(\omega)$ é afim em um único escalar e o estágio~2 minimiza um único limitante $t$ associado a uma matriz $X$ comum, o vértice interior já pertence ao fecho convexo dos extremos e não amplia significativamente a região viável. Ele só tenderia a produzir ganhos efetivamente distintos caso se adotassem matriz de Lyapunov dependente de parâmetro, restrições específicas por subintervalo ou termos não afins em $\omega$.
+\textbf{Papel do vértice interior.} O vértice $\omega_2=0{,}8$ rad/s não alterou o resultado: $\|K(0{,}80)\|_2=53{,}096$ ficou sobre a reta entre os extremos ($53{,}076$ e $53{,}135$; interpolação linear em $30\%$ dá $53{,}094$). Isso é coerente com $A(\omega)$ afim em um único escalar e $X$ comum, que fazem o vértice interior pertencer ao fecho convexo dos extremos, e com o diagnóstico da Seção~\ref{sec:res}: o mesmo limitante $t$ fica ativo nos três vértices. Vértices interiores só tenderiam a produzir ganhos distintos com matriz de Lyapunov dependente de parâmetro ou termos não afins em $\omega$.
 
-\textbf{Leitura crítica da comparação temporal.} O controlador reproduzido de \citet{Guo:artigo} apresentou, na simulação unificada, forte assimetria entre canais ($\tau_{\max}=[840;\,10^5]$ N$\cdot$m), atingindo o patamar de saturação numérica de $10^5$ N$\cdot$m em uma das rodas, e erro RMS em regime ($t>3$ s) de $4{,}253035$ m — mais de quatro vezes o raio unitário da trajetória circular. No controlador aprimorado, o torque caiu cerca de $710$ vezes (para $140{,}751$ N$\cdot$m, redução de $99{,}86\%$, com canais equilibrados em $[94{,}900;\,107{,}514]$ N$\cdot$m) e o erro RMS caiu aproximadamente $1251$ vezes (para $0{,}0034$ m, redução de $99{,}92\%$). Convém, entretanto, registrar duas ressalvas metodológicas para uma interpretação justa: (i) como \citet{Guo:artigo} não especificam as matrizes $B_1$ e $C_1$, o valor reportado $\gamma=0{,}2039$ não é diretamente comensurável com $\gamma=0{,}0057$ obtido aqui; e (ii) os ganhos originais foram sintetizados para um cenário distinto do modelo de cinco estados com $\omega$ variável empregado nesta comparação. Ainda assim, a degradação severa observada na varredura espectral ($\max\mathrm{Re}\,\lambda=10997{,}348$) e o salto de ganho em $\theta=2\pi$ demonstram que as falhas estruturais não são apenas artefato de simulação.
+\textbf{Leitura crítica da comparação.} Com as coordenadas de projeto corretas, o controlador do artigo rastreia o círculo tão bem quanto o proposto (RMS da ordem de $10^{-4}$ m em ambos). O ganho do projeto aprimorado está em três pontos: esforço de controle (pico de torque cerca de $650$ vezes menor, ganhos cerca de $18$ vezes menores), ausência de descontinuidade do ganho e estabilidade na varredura em $\omega$, que o projeto original não certifica. Duas ressalvas: (i) $\gamma$ não é comensurável com o reportado, por causa de $B_1$ e $C_1$ não especificadas; (ii) a varredura em $[-3,3]$ rad/s está fora da faixa para a qual o artigo foi projetado ($\omega=1$), de modo que ela mede robustez e não falha no ponto nominal.
 
-\textbf{Conservadorismo, numericismo e limites práticos.} A estabilidade quadrática com matriz $X$ comum certifica variações $\omega(t)$ arbitrariamente rápidas na faixa $[0{,}5;\,1{,}5]$ rad/s, mas introduz conservadorismo e interpreta a restrição \eqref{eq:Pi} como taxa de decaimento da função de Lyapunov ($\dot V\le-2\alpha V$), e não como alocação exata de autovalores para a dinâmica variante no tempo. Além disso, a validação em $\omega\in[-3,\,3]$ rad/s ($\max\mathrm{Re}\,\lambda=-6{,}276$) é estritamente numérica e congelada: fora de $[0{,}5;\,1{,}5]$ rad/s, o Lema~\ref{lem:cruz} não fornece certificado formal para variações contínuas de $\omega(t)$.
-
-No plano numérico, o aviso de posto deficiente do SeDuMi (\texttt{rank = 32}, \texttt{tol = 5,87e-10}) evidencia sensibilidade de condicionamento nas LMIs estritas com $\epsilon=10^{-5}$, reforçando a necessidade de verificação posterior independente e validação temporal. Por fim, a planta simulada é nominal — sem incertezas de massa, inércia ou atrito, sem ruído de medição e utilizando velocidades diretamente do estado, sem derivação numérica. Embora $\|\tau\|_{\max}=140{,}751$ N$\cdot$m represente um avanço expressivo frente à saturação em $10^5$ N$\cdot$m do controlador original, trata-se ainda de um pico elevado para um robô de pequeno porte ($m=8$ kg, $r=0{,}019$ m), consequência da partida afastada da referência ($x_0=[2;\,2]$ m) e da ausência de restrições explícitas de atuador na síntese.
+\textbf{Limites.} A estabilidade quadrática com $X$ comum certifica variações arbitrariamente rápidas de $\omega(t)$ em $[0{,}5;\,1{,}5]$ rad/s, ao custo de conservadorismo, e a restrição \eqref{eq:Pi} é taxa de decaimento da função de Lyapunov, não alocação exata de autovalores. A validação em $[-3,\,3]$ é numérica e congelada; fora da faixa, o Lema~\ref{lem:cruz} não dá certificado para $\omega(t)$ contínuo. Os valores de $\gamma^{\star}$ e de $\|K\|$ dependem de $\eta$ e $x_{\max}$, pois $X$ toca os dois limites. A planta é nominal (sem incertezas, ruído ou derivação numérica das velocidades), e o pico de $137{,}4$ N$\cdot$m, embora muito menor que o do artigo, ainda é alto para um robô de $8$ kg, consequência da partida afastada da referência ($x_0=[2;\,2]$ m) e da ausência de restrições de atuador na síntese.
 
 %===============================================================================
 \section{Conclusões}\label{sec:conc}
 
-Este trabalho reproduziu de forma independente o controlador LPV-$H_\infty$ de \citet{Guo:artigo} em MATLAB/Simulink e propôs uma formulação aprimorada para o rastreamento de trajetória de um robô móvel não holonômico. A ressíntese das LMIs confirmou que os ganhos publicados pertencem à região viável sob as hipóteses adotadas, mas a reprodução expôs fragilidades estruturais — vértices fisicamente idênticos em $\theta=0$ e $\theta=2\pi$, ausência de termos cruzados na interpolação, estimação de orientação sujeita a perda de quadrante e ganhos excessivamente desbalanceados.
+Este trabalho reproduziu de forma independente o controlador LPV-$H_\infty$ de \citet{Guo:artigo} e propôs uma formulação aprimorada para o rastreamento de trajetória de um robô móvel não holonômico. A ressíntese confirmou que os ganhos publicados pertencem à região viável das LMIs, mas a reprodução expôs fragilidades estruturais: vértices fisicamente idênticos, ausência de termos cruzados, estimativa de orientação com perda de quadrante e ganhos muito desbalanceados.
 
-A reescrita do erro no referencial do robô (agendamento em $\omega$ sobre um politopo assimétrico de três vértices), associada a LMIs com termos cruzados para todos os pares, síntese convexa em dois estágios e planta de cinco estados com $\theta$ integrado, corrigiu sistematicamente esses problemas. Em relação ao controlador reproduzido (Tabela~\ref{tb:comp}), o projeto aprimorado:
+A reescrita do erro no referencial do robô (agendamento em $\omega$ sobre três vértices), com LMIs com termos cruzados, síntese convexa em dois estágios e planta de cinco estados, corrigiu esses pontos. Em relação ao controlador reproduzido (Tabela~\ref{tb:comp}), o projeto aprimorado:
 \begin{itemize}
- \item manteve estabilidade em toda a varredura estendida ($\max\mathrm{Re}\,\lambda$ de $10997{,}348$ para $-6{,}276$, abaixo da meta $-2$) e garantiu $\gamma=0{,}0057$ ($\gamma^{\star}=0{,}0045$);
- \item reduziu $\max\|K\|_2$ de $980{,}58$ para $53{,}13$ ($-94{,}6\%$) e zerou o salto de $9{,}60\times10^2$ em $\theta=2\pi$;
- \item eliminou a saturação numérica de torque ($\max\|\tau\|_2$ de $10^5$ para $140{,}751$ N$\cdot$m, $-99{,}86\%$) e reduziu o erro RMS em regime ($t>3$ s) de $4{,}253035$ para $0{,}0034$ m ($-99{,}92\%$).
+ \item manteve a estabilidade na varredura estendida em $\omega$ ($\max\mathrm{Re}\,\lambda$ de $10997{,}348$ para $-6{,}276$) com $\gamma=0{,}0057$;
+ \item reduziu $\max\|K\|_2$ de $980{,}58$ para $53{,}13$ ($-94{,}6\%$) e zerou o salto de ganho em $\theta=2\pi$;
+ \item reduziu o pico de torque de $8{,}88\times10^{4}$ para $137{,}4$ N$\cdot$m (cerca de $650$ vezes), com precisão de rastreamento equivalente (erro RMS de posição da ordem de $10^{-4}$ m).
 \end{itemize}
-Como constatado na comparação com a versão de dois vértices, a inclusão do vértice intermediário em $\omega_2=0{,}8$ rad/s não alterou os índices globais sob matriz de Lyapunov comum e dinâmica afim em um único parâmetro, evidenciando o papel do grau de liberdade da função de Lyapunov nesse tipo de formulação.
 
-Como trabalhos futuros, destacam-se: (i) adoção de região $\mathcal{D}$-estabilidade completa (faixa e/ou disco) para limitar a rapidez dos polos; (ii) inclusão de restrições de esforço de controle nas LMIs e simulação com saturação física realista dos atuadores; (iii) consideração explícita de incertezas de massa, inércia e atrito, bem como ruído de medição e filtragem/observação de velocidades; (iv) emprego de matrizes de Lyapunov afins em $\omega$ com taxa de variação limitada, reduzindo o conservadorismo e aproveitando melhor partições com mais vértices; (v) reescalonamento numérico das LMIs ou avaliação de outros \textit{solvers} SDP para eliminar o aviso de posto deficiente; e (vi) validação em trajetórias de maior curvatura, com reversões de $\omega$, e em plataforma experimental.
+Como trabalhos futuros: (i) estudar a sensibilidade de $\gamma^{\star}$ e $\|K\|$ a $\eta$ e $x_{\max}$ e fazer uma ablação do estágio~2; (ii) $\mathcal{D}$-estabilidade completa (faixa e/ou disco); (iii) restrições de esforço nas LMIs e saturação realista dos atuadores; (iv) incertezas de massa, inércia e atrito, ruído e observação de velocidades; (v) matrizes de Lyapunov afins em $\omega$ com taxa de variação limitada, para aproveitar mais vértices; (vi) reescalonamento numérico das LMIs, para eliminar o aviso de posto deficiente; e (vii) trajetórias de maior curvatura, com reversões de $\omega$, e validação experimental.
 
 \section*{Declaração sobre o uso de IA}
 Ferramentas de inteligência artificial apoiaram a identificação de falhas na implementação, a organização do código e a estruturação deste texto em \LaTeX. A verificação dos resultados e a interpretação são de responsabilidade do autor.

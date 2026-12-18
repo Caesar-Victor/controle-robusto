@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.7.2)  18 DEC 2026 16:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.7.2)  18 DEC 2026 16:52
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -262,7 +262,7 @@ Package: ae 2001/02/12 1.3 Almost European Computer Modern
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
 Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
 ))
-LaTeX Font Info:    Trying to load font information for T1+aer on input line 52.
+LaTeX Font Info:    Trying to load font information for T1+aer on input line 49.
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/ae\t1aer.fd
 File: t1aer.fd 1997/11/16 Font definitions for T1/aer.
 ) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
@@ -270,26 +270,26 @@ File: l3backend-pdftex.def 2026-02-18 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count319
 ) (artigo.aux (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/invalid\babel-brazil.tex)
 Package babel Info: Importing data for 'brazil'
-(babel)             from babel-pt-BR.ini. Reported on input line 14.
+(babel)             from babel-pt-BR.ini. Reported on input line 13.
 Package babel Info: Hyphen rules for 'brazil' set to \l@portuguese
-(babel)             (\language56). Reported on input line 14.
+(babel)             (\language56). Reported on input line 13.
 )
 \openout1 = `artigo.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 52.
-LaTeX Font Info:    ... okay on input line 52.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 49.
+LaTeX Font Info:    ... okay on input line 49.
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count320
@@ -334,17 +334,15 @@ Package grfext Info: Graphics extension search list:
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package babel Info: Main language set to 'english'.
-LaTeX Font Info:    Calculating math sizes for size <14> on input line 59.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 59.
+LaTeX Font Info:    Calculating math sizes for size <14> on input line 56.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 56.
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 59.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 56.
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Font shape `T1/aer/b/it' in size <10> not available
-(Font)              Font shape `T1/aer/bx/it' tried instead on input line 65.
 \c@sv@footnote=\count326
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
@@ -352,113 +350,63 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
  [1{C:/Users/victornp/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}
 
 ]
-LaTeX Font Info:    Trying to load font information for T1+aett on input line 161.
+LaTeX Font Info:    Trying to load font information for T1+aett on input line 158.
  (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/ae\t1aett.fd
 File: t1aett.fd 1997/11/16 Font definitions for T1/aett.
 )
-<figures/trajetoria_seguida_orig.png, id=16, 440.3652pt x 218.7372pt>
+<figures/trajetoria_seguida_orig.png, id=15, 440.3652pt x 218.7372pt>
 File: figures/trajetoria_seguida_orig.png Graphic file (type png)
 <use figures/trajetoria_seguida_orig.png>
-Package pdftex.def Info: figures/trajetoria_seguida_orig.png  used on input line 163.
+Package pdftex.def Info: figures/trajetoria_seguida_orig.png  used on input line 160.
 (pdftex.def)             Requested size: 239.00298pt x 118.71709pt.
  [2 <./figures/trajetoria_seguida_orig.png>]
-Overfull \hbox (1.90009pt too wide) detected at line 245
-[] [] \OML/cmm/m/it/10 ^^U[]^^U[]\OT1/cmr/m/n/10 ^^E[] = [] \OML/cmm/m/it/10 ^^U[]\OT1/cmr/m/n/10 ^^E[] + [] \OML/cmm/m/it/10 ^^U[]^^U[]\OT1/cmr/m/n/10 (^^E[] + ^^E[]) \OML/cmm/m/it/10 < \OT1/cmr/m/n/10 0\OML/cmm/m/it/10 ;
+Overfull \hbox (50.48091pt too wide) in paragraph at lines 181--183
+\T1/aer/m/n/10 Expressando os er-ros no re-fe-ren-cial do robô, $\OML/cmm/m/it/10 z \OT1/cmr/m/n/10 = [](\OML/cmm/m/it/10 R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 ; R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )) \OML/cmm/m/it/10 x$\T1/aer/m/n/10 ,
  []
 
 [3]
-Overfull \hbox (6.84723pt too wide) detected at line 268
-[]\OML/cmm/m/it/10 ^^M[] \OT1/cmr/m/n/10 = []  \OML/cmm/m/it/10 ^^M []^^QI \OMS/cmsy/m/n/10 ^^V \OML/cmm/m/it/10 X \OMS/cmsy/m/n/10 ^^V \OML/cmm/m/it/10 x[]I:
- []
-
-
-Overfull \hbox (2.68579pt too wide) detected at line 276
-[][][]
- []
-
-
-Overfull \hbox (14.7723pt too wide) detected at line 282
-[]\OMS/cmsy/m/n/10 k\OML/cmm/m/it/10 K[]\OMS/cmsy/m/n/10 k[] \OT1/cmr/m/n/10 = \OMS/cmsy/m/n/10 k\OML/cmm/m/it/10 H[]X[]\OMS/cmsy/m/n/10 k[] ^^T k\OML/cmm/m/it/10 H[]\OMS/cmsy/m/n/10 k[] k\OML/cmm/m/it/10 X[]\OMS/cmsy/m/n/10 k[] ^^T []\OML/cmm/m/it/10 ;  j \OT1/cmr/m/n/10 = 1\OML/cmm/m/it/10 ; [] ; N[]:
- []
-
-
-LaTeX Font Warning: Font shape `T1/aett/b/n' undefined
-(Font)              using `T1/aett/m/n' instead on input line 297.
-
-
-Overfull \hbox (11.6186pt too wide) in paragraph at lines 298--299
-\OMS/cmsy/m/n/10 k\OML/cmm/m/it/10 K\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 !\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 k[]$ \T1/aer/m/n/10 e con-ti-nu-i-dade), \T1/aett/b/n/10 me-lho-rias_lpv_compare_sim
- []
-
-
-Overfull \hbox (4.15314pt too wide) in paragraph at lines 298--299
-\T1/aer/m/n/10 do-res, com \T1/aett/b/n/10 ode15s\T1/aer/m/n/10 ), \T1/aett/b/n/10 me-lho-rias_lpv_build_simulink
- []
-
-<figures/planta.png, id=30, 201.3924pt x 92.9874pt>
+<figures/planta.png, id=29, 201.3924pt x 92.9874pt>
 File: figures/planta.png Graphic file (type png)
 <use figures/planta.png>
-Package pdftex.def Info: figures/planta.png  used on input line 306.
+Package pdftex.def Info: figures/planta.png  used on input line 291.
 (pdftex.def)             Requested size: 239.00298pt x 110.35272pt.
-[4]
-<figures/fig-trajetoria-seguida.png, id=35, 207.8967pt x 132.7359pt>
-File: figures/fig-trajetoria-seguida.png Graphic file (type png)
-<use figures/fig-trajetoria-seguida.png>
-Package pdftex.def Info: figures/fig-trajetoria-seguida.png  used on input line 322.
-(pdftex.def)             Requested size: 239.00298pt x 152.5985pt.
-<figures/verificacao_ganhos.png, id=36, 675.9654pt x 435.3063pt>
+<figures/verificacao_ganhos.png, id=30, 675.9654pt x 434.8245pt>
 File: figures/verificacao_ganhos.png Graphic file (type png)
 <use figures/verificacao_ganhos.png>
-Package pdftex.def Info: figures/verificacao_ganhos.png  used on input line 346.
-(pdftex.def)             Requested size: 239.00298pt x 153.91376pt.
- [5 <./figures/planta.png> <./figures/fig-trajetoria-seguida.png> <./figures/verificacao_ganhos.png (PNG copy)>]
-<figures/trajetoria_plano.png, id=42, 660.7887pt x 435.5472pt>
+Package pdftex.def Info: figures/verificacao_ganhos.png  used on input line 315.
+(pdftex.def)             Requested size: 239.00298pt x 153.74341pt.
+ [4 <./figures/planta.png> <./figures/verificacao_ganhos.png (PNG copy)>]
+<figures/trajetoria_plano.png, id=35, 660.7887pt x 435.5472pt>
 File: figures/trajetoria_plano.png Graphic file (type png)
 <use figures/trajetoria_plano.png>
-Package pdftex.def Info: figures/trajetoria_plano.png  used on input line 363.
+Package pdftex.def Info: figures/trajetoria_plano.png  used on input line 332.
 (pdftex.def)             Requested size: 239.00298pt x 157.53456pt.
-<figures/erro_torque.png, id=43, 667.5339pt x 437.4744pt>
+<figures/erro_torque.png, id=36, 661.9932pt x 437.4744pt>
 File: figures/erro_torque.png Graphic file (type png)
 <use figures/erro_torque.png>
-Package pdftex.def Info: figures/erro_torque.png  used on input line 365.
-(pdftex.def)             Requested size: 239.00298pt x 156.62953pt.
-<figures/historico_estados.png, id=44, 668.0157pt x 437.7153pt>
-File: figures/historico_estados.png Graphic file (type png)
-<use figures/historico_estados.png>
-Package pdftex.def Info: figures/historico_estados.png  used on input line 367.
-(pdftex.def)             Requested size: 239.00298pt x 156.60892pt.
- [6 <./figures/trajetoria_plano.png (PNG copy)> <./figures/erro_torque.png (PNG copy)> <./figures/historico_estados.png (PNG copy)>]
+Package pdftex.def Info: figures/erro_torque.png  used on input line 334.
+(pdftex.def)             Requested size: 239.00298pt x 157.94458pt.
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
-
-Overfull \hbox (7.85535pt too wide) in paragraph at lines 391--392
-\T1/aer/m/n/10 la-dor LPV-$\OML/cmm/m/it/10 H[]$ \T1/aer/m/n/10 de Guo and Lu (s.d.) em MA-TLAB/Simulink
- []
-
-[7] (artigo.bbl) [8
-
-] (artigo.aux)
+ [5 <./figures/trajetoria_plano.png (PNG copy)> <./figures/erro_torque.png (PNG copy)>] (artigo.bbl) [6] (artigo.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-06-18>
  ***********
-
-
-LaTeX Font Warning: Some font shapes were not available, defaults substituted.
-
  ) 
 Here is how much of TeX's memory you used:
- 5994 strings out of 467510
- 96356 string characters out of 5407337
- 542606 words of memory out of 5000000
- 35096 multiletter control sequences out of 15000+600000
- 656720 words of font info for 105 fonts, out of 8000000 for 9000
+ 5974 strings out of 467510
+ 95812 string characters out of 5407337
+ 540540 words of memory out of 5000000
+ 35079 multiletter control sequences out of 15000+600000
+ 654206 words of font info for 102 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 59i,13n,67p,1516b,613s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmb10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbxti10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr5.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb>
-Output written on artigo.pdf (8 pages, 1059299 bytes).
+ 59i,13n,67p,1316b,613s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmb10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb>
+Output written on artigo.pdf (6 pages, 857902 bytes).
 PDF statistics:
- 140 PDF objects out of 1000 (max. 8388607)
+ 124 PDF objects out of 1000 (max. 8388607)
  0 named destinations out of 1000 (max. 500000)
- 36 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 26 words of extra memory for PDF output out of 10000 (max. 10000000)
 

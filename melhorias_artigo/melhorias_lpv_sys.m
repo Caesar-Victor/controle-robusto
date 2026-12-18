@@ -128,9 +128,8 @@ x1 = [ref(1) - x(1); ref(4) - x(2)];
 de = [ref(2) - x(3); ref(5) - x(4)];
 
 if strcmp(sel, 'new')
-    alpha = S.new.alpha;
     Rt = [c s; -s c];
-    x2 = de + alpha * x1;
+    x2 = de + x1;
     z = [Rt * x1; Rt * x2];
     uc = -sched_new(S.new, om) * z;
 else
