@@ -1,0 +1,277 @@
+%===============================================================================
+% Artigo único: reprodução (resumida) e aprimoramento (detalhado) do
+% controlador LPV-H-infinito para robô móvel não holonômico.
+% Modelo: melhorias_artigo/documentacao/sbaconf.tex (estilo IFAC/SBA)
+% Limite: 8 páginas.  Compilar: pdflatex artigo; bibtex artigo; pdflatex (x2)
+% Requer na mesma pasta: ifacconf.cls, ifacconf.bst, referencias.bib
+%
+% Figuras: coloque os .png na mesma pasta com os nomes indicados em cada
+% \figura{...}. Sem o arquivo, o LaTeX reserva uma caixa do mesmo tamanho
+% aproximado. Valores \pend{...} devem ser preenchidos com a saída de
+% melhorias_lpv_run.m.
+%===============================================================================
+\documentclass[a4paper]{ifacconf}
+
+\usepackage{graphicx,amsmath,amssymb,url}
+\usepackage[round]{natbib}
+
+\def\portugues{1}
+\ifx\portugues\undefined
+\def\portugues{0}
+\fi
+
+\if\portugues0
+   \usepackage[english]{babel}
+  \else
+   \usepackage[spanish,brazil,english]{babel}
+\fi
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{ae}
+
+\if\portugues1
+ \newtheorem{teorema}[thm]{{\em Teorema}}{ }
+ \newtheorem{lema}[thm]{{\em Lema}}{ }
+ \newtheorem{corolario}[thm]{{\em Corolário}}{ }
+ \newenvironment{prova}{{\bf Prova.}}{ }
+\fi
+
+% ---------------------------------------------------------------- macros
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\pend}[1]{\textbf{[#1]}}
+\newcommand{\figura}[3]{%
+ \begin{figure}[t]
+  \begin{center}
+   \IfFileExists{#1}%
+    {\includegraphics[width=8.4cm]{#1}}%
+    {\fbox{\parbox[c][3.2cm][c]{7.8cm}{\centering\small
+      [Inserir figura: \texttt{#1}]}}}
+   \caption{#2}\label{#3}
+  \end{center}
+ \end{figure}}
+
+\begin{document}
+
+\if\portugues1
+\selectlanguage{brazil}
+
+\begin{frontmatter}
+
+\title{Reprodução e aprimoramento de um controlador LPV-$H_\infty$ para rastreamento de trajetória de um robô móvel não holonômico\thanksref{footnoteinfo}}
+
+\thanks[footnoteinfo]{Trabalho desenvolvido na disciplina PTC5920 --- Controle de Sistemas Dinâmicos via Otimização (Prof. Luciano A. Frezzato Santos), Escola Politécnica da USP.}
+
+\author[First]{Victor Nascimento Pereira}
+
+\address[First]{Escola Politécnica, Universidade de São Paulo, São Paulo, SP (e-mail: \pend{e-mail}).}
+
+\selectlanguage{english}
+\renewcommand{\abstractname}{{\bf Abstract:~}}
+\begin{abstract}
+A published LPV-$H_\infty$ state-feedback controller with pole placement for nonholonomic mobile robot tracking is reproduced in MATLAB/Simulink and then improved. The original scheduling on the heading angle uses two identical vertices, leaving the vertex gains unconstrained and the gain discontinuous at $\theta=2\pi$. The proposed design writes the error in the robot frame, where the input matrix is constant and the only varying parameter is the yaw rate, and uses a common Lyapunov matrix, LMIs with cross terms, a decay-rate constraint and a two-stage convex procedure that first minimizes the $H_\infty$ bound and then a bound on the gain norm. Simulations compare both controllers.
+
+\vskip 1mm
+\selectlanguage{brazil}
+{\noindent \bf Resumo}: Um controlador LPV-$H_\infty$ por realimentação de estados com alocação de polos, publicado para o rastreamento de um robô móvel não holonômico, é reproduzido em MATLAB/Simulink e depois aprimorado. O agendamento original na orientação usa dois vértices idênticos, o que deixa os ganhos sem restrição e descontínuos em $\theta=2\pi$. O projeto proposto escreve o erro no referencial do robô, onde a matriz de entrada é constante e o único parâmetro variante é a velocidade angular, e emprega matriz de Lyapunov comum, LMIs com termos cruzados, restrição de decaimento e um procedimento convexo em dois estágios que minimiza o limitante $H_\infty$ e, depois, um limitante da norma dos ganhos. Simulações comparam os dois controladores.
+\end{abstract}
+
+\vskip 1mm
+\selectlanguage{english}
+\begin{keyword}
+Mobile robots; trajectory tracking; LPV systems; $H_\infty$ control; linear matrix inequalities.
+
+\vskip 1mm
+\selectlanguage{brazil}
+{\noindent\it Palavras-chaves:} Robôs móveis; rastreamento de trajetória; sistemas LPV; controle $H_\infty$; desigualdades matriciais lineares.
+\end{keyword}
+
+\selectlanguage{brazil}
+\end{frontmatter}
+\else
+\begin{frontmatter}
+\title{Reproduction and improvement of an LPV-$H_\infty$ tracking controller}
+\author[First]{Victor Nascimento Pereira}
+\address[First]{Escola Politécnica, Universidade de São Paulo}
+\begin{abstract}
+See Portuguese version.
+\end{abstract}
+\begin{keyword}
+Mobile robots; LPV; $H_\infty$.
+\end{keyword}
+\end{frontmatter}
+\fi
+
+%===============================================================================
+\section{Introdução}
+
+Robôs móveis de rodas diferenciais são sistemas não holonômicos, multivariáveis e sujeitos a incertezas de massa e inércia. \citet{Guo:artigo} tratam o rastreamento de trajetória com um modelo LPV politópico de dois vértices ($\theta=0$ e $\theta=2\pi$), um ganho $H_\infty$ por realimentação de estados em cada vértice, obtido por LMIs \citep{Gahinet:94} com restrição de região para os polos \citep{Chilali:96}, e interpolação dos ganhos em $\theta$.
+
+Este trabalho (i) reproduz esse controlador em MATLAB/Simulink, sintetizando as LMIs de forma independente, e (ii) propõe uma versão aprimorada que resolve as fragilidades expostas pela reprodução. A reprodução é descrita de forma resumida (Seções~\ref{sec:modelo}--\ref{sec:repro}); o aprimoramento, que é a contribuição principal, é detalhado nas Seções~\ref{sec:novo}--\ref{sec:res}. As ferramentas são as vistas em aula \citep{Frezzato:notas}.
+
+%===============================================================================
+\section{Modelo e controlador original}\label{sec:modelo}
+
+O robô tem rodas motrizes de raio $r$, distância $2L$ entre elas e ponto de interesse $F$ a uma distância $d$ do centro $G$ do eixo (parâmetros: $m=8$ kg, $r=0{,}019$ m, $2L=0{,}75$ m, $d=0{,}037$ m, $J_0=0{,}015$ kg$\cdot$m$^2$). Com orientação $\theta$, as velocidades $[\dot x_F\ \dot y_F]^{\top}=J(\theta)[v_l\ v_r]^{\top}$ e
+\begin{multline}\label{eq:jac}
+J(\theta)=\frac r2\begin{bmatrix}\cos\theta&\cos\theta\\ \sin\theta&\sin\theta\end{bmatrix}\\
++\frac{dr}{2L}\begin{bmatrix}\sin\theta&-\sin\theta\\ -\cos\theta&\cos\theta\end{bmatrix}.
+\end{multline}
+A restrição de rolamento puro fornece
+\begin{equation}\label{eq:thetadot}
+\omega\triangleq\dot\theta=\frac{-\dot x_F\sin\theta+\dot y_F\cos\theta}{d}.
+\end{equation}
+Projetando a dinâmica de Euler--Lagrange no espaço admissível, $M_1\dot v=\tau$, com $M_1$ simétrica $2\times2$ constante, e em coordenadas cartesianas $q_1=[x_F\ y_F]^{\top}$,
+\begin{equation}\label{eq:M2V2}
+M_2\ddot q_1+V_2\dot q_1=\tau,\quad M_2=M_1J^{-1},\ V_2=-M_1J^{-1}\dot JJ^{-1}.
+\end{equation}
+
+Seja $e=q_{1d}-q_1$ o erro de rastreamento e $\tau=u+M_2\ddot q_{1d}+V_2\dot q_{1d}$. Então $M_2\ddot e+V_2\dot e=-u$ e, com $x=[x_1;x_2]=[e;\ \dot e+e]$ e $\dot JJ^{-1}=\omega R_{90}$, $R_{90}=\left[\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right]$,
+\begin{equation}\label{eq:lpv}
+\dot x=\begin{bmatrix}-I&I\\-\omega R_{90}-I&\omega R_{90}+I\end{bmatrix}x-\begin{bmatrix}0\\J(\theta)M_1^{-1}\end{bmatrix}u.
+\end{equation}
+Com $u=-Kx$, a malha fechada é $\dot x=(A+BK)x$. O artigo fixa $\omega=1$, de modo que só $B$ depende de $\theta$, e usa os vértices $\theta_1=0$, $\theta_2=2\pi$ com $K(\theta)=\rho_1K_1+\rho_2K_2$, $\rho_1=(2\pi-\theta)/2\pi$, $\rho_2=1-\rho_1$.
+
+A síntese usa a planta generalizada $\dot x=Ax+B_1w+B_2u$, $z=C_1x$, em que o artigo não dá $B_1$ e $C_1$; adotou-se $B_1=[0;\,I]$ e $C_1=[I\ \ 0]$. Com $X=X^{\top}>0$, $W=KX$, cada vértice deve satisfazer
+\begin{equation}\label{eq:pole}
+\He(AX+B_2W)+2\alpha X<0,
+\end{equation}
+\begin{equation}\label{eq:brl}
+\begin{bmatrix}
+\He(AX+B_2W)&B_1&XC_1^{\top}\\
+B_1^{\top}&-\gamma I&0\\
+C_1X&0&-\gamma I
+\end{bmatrix}<0,
+\end{equation}
+com $\He(M)=M+M^{\top}$, $\alpha=2$ e $\gamma=0{,}2039$. O artigo publica $\|K_1\|\approx25{,}01$ e $\|K_2\|\approx983{,}24$.
+
+%===============================================================================
+\section{Reprodução}\label{sec:repro}
+
+\textbf{Simulink.} O sistema foi montado com S-functions (nível 1): gerador da referência circular $x_d=\cos t$, $y_d=\sin t$; estimador de $\theta$ a partir das velocidades; controlador (interpola $K$ em $\theta$ módulo $2\pi$, aplica a lei de $\tau$ e satura em $\pm10^5$ N$\cdot$m só como proteção numérica); e planta com quatro estados, $x(0)=[1;0;0;0]$. Os testes iniciais revelaram inconsistências no cálculo de $\theta$ e em \texttt{transfun}. Elas foram localizadas executando o modelo no modo \textit{Step} e acompanhando os sinais intermediários entre blocos; a correção tratou $\dot y_F/\dot x_F$ para $\dot x_F\approx0$. Com isso, o robô rastreia o círculo unitário (Fig.~\ref{fig:rep}).
+
+\figura{fig-trajetoria-seguida.png}{Reprodução: trajetória percorrida pelo robô sobre o círculo de referência.}{fig:rep}
+
+\textbf{Ressíntese das LMIs.} Três \textit{scripts} refizeram a síntese com os dados do artigo ($\gamma=0{,}2039$, $\alpha=2$, $X\succeq10^{-2}I$). (i) O \texttt{feasp} é viável ($t_{\min}=-0{,}0762$, 4 iterações) e devolve o centro analítico, com $K_1=K_2$ e polos $-5{,}46\pm4{,}97j$ e $-3{,}99\pm1{,}62j$. (ii) Minimizando a distância aos ganhos publicados dentro das mesmas LMIs, recuperam-se $K_1$ e $K_2$ até a quarta casa decimal, logo eles pertencem à região viável. (iii) A alocação direta dos polos do artigo ($-3{,}85\pm3{,}54j$ e $-2{,}80\pm0{,}81j$) e a projeção na região viável os reproduzem em $\theta=0$.
+
+\textbf{Discrepâncias.} A reprodução evidenciou pontos que motivam o restante do trabalho:
+\begin{enumerate}
+ \item $B(0)=B(2\pi)$: as LMIs dos vértices são idênticas, $K_1$ e $K_2$ ficam desacoplados ($\|K_2\|/\|K_1\|\approx39$) e $K(\theta)$ salta em $\theta=2\pi$.
+ \item Os ganhos publicados, aplicados ao modelo $(A,B)$ acima, dão polos em $\{-294{,}2;\,-17{,}2;\,-9{,}4;\,-6{,}3\}$ em $\theta=0$ e da ordem de $-2\times10^4$ em $2\pi$, e não os relatados.
+ \item Com $K=\sum\rho_jK_j$ e $B=\sum\rho_iB_i$, a malha fechada é $\sum_{i,j}\rho_i\rho_j(A+B_iK_j)$, e só os termos $i=j$ são impostos.
+ \item $\arctan(\dot y/\dot x)$ perde o quadrante ($\theta$ erra por $\pi$ em metade do círculo), e o mesmo valor alimenta a planta.
+ \item $\omega=1$ é fixo, e o \texttt{feasp} só fornece o centro analítico, sem critério de otimalidade.
+\end{enumerate}
+
+%===============================================================================
+\section{Controlador aprimorado}\label{sec:novo}
+
+\subsection{Modelo no referencial do robô}
+
+Como $J(\theta)=R(\theta)J(0)$, com $R(\theta)$ a rotação de ângulo $\theta$, a matriz $B$ de \eqref{eq:lpv} é uma rotação de uma matriz constante. A mudança de coordenadas $z=\mathrm{diag}(R^{\top},R^{\top})x$, com $\dot R^{\top}=-\omega R_{90}R^{\top}$, resulta em
+\begin{equation}\label{eq:Az}
+\dot z=A(\omega)z-Bu,\quad A(\omega)=\begin{bmatrix}-(N+I)&I\\-(N+I)&I\end{bmatrix},
+\end{equation}
+com $N=\omega R_{90}$ e $B=[0;\,J(0)M_1^{-1}]$ \emph{constante}. A dependência em $\theta$ some, e resta um único parâmetro, $\omega$, dado por \eqref{eq:thetadot} e afim em $A(\omega)$. Adota-se a faixa $\omega\in[\omega_1,\omega_2]=[0{,}5;\,1{,}5]$, que contém o valor nominal $\omega=1$ da trajetória circular, e o agendamento
+\begin{equation}\label{eq:sched}
+K(\omega)=(1-\lambda)K_1+\lambda K_2,\quad \lambda=\mathrm{sat}_{[0,1]}\frac{\omega-\omega_1}{\omega_2-\omega_1},
+\end{equation}
+de modo que $A(\omega)=(1-\lambda)A_1+\lambda A_2$, $A_i=A(\omega_i)$. O controle é $u_c=-K(\omega)z$, e o torque $\tau=u_c+M_2\ddot q_{1d}+V_2\dot q_{1d}$, com $V_2=-M_2\,\omega R_{90}$.
+
+\subsection{LMIs com termos cruzados}
+
+Sejam $X=X^{\top}>0$ comum, $H_j=K_jX$, $B_w=[0;\,I]$, $C_z=[I\ \ 0]$ e
+\begin{equation}\label{eq:Pi}
+\Pi_{ij}=\He(A_iX+BH_j)+2\alpha X,
+\end{equation}
+\begin{equation}\label{eq:Th}
+\Theta_{ij}=\begin{bmatrix}
+\He(A_iX+BH_j)&B_w&XC_z^{\top}\\
+B_w^{\top}&-\gamma I&0\\
+C_zX&0&-\gamma I
+\end{bmatrix}.
+\end{equation}
+
+\begin{lema}\label{lem:cruz}
+Se existirem $X>0$ e $H_1,H_2$ tais que $\Pi_{ii}<0$, $\Pi_{12}+\Pi_{21}<0$, $\Theta_{ii}<0$ e $\Theta_{12}+\Theta_{21}<0$, $i=1,2$, então, com $K_j=H_jX^{-1}$ e \eqref{eq:sched}, a malha fechada de \eqref{eq:Az} satisfaz $\dot V\le-2\alpha V$ para $V=z^{\top}X^{-1}z$ e tem ganho $\mathcal L_2$ de $w$ para $C_zz$ limitado por $\gamma$, para qualquer $\omega(t)$ na faixa.
+\end{lema}
+
+\begin{prova}
+Multiplicando por $\lambda_i^2$ e $\lambda_i\lambda_j$ e somando, $\sum_{i,j}\lambda_i\lambda_j\Pi_{ij}=\He\big((A(\lambda)+BK(\lambda))X\big)+2\alpha X<0$, e a congruência com $X^{-1}$ dá $\He(PA_{cl})+2\alpha P<0$, $P=X^{-1}$. Em $\Theta$, os blocos independentes de $(i,j)$ somam $(\sum\lambda_i)^2=1$, e o resultado segue do lema do limitado real. Como $X$ é comum, a certificação independe de $\dot\omega$.
+\end{prova}
+
+\subsection{Procedimento em dois estágios}
+
+Com $\eta I\preceq X\preceq x_{\max}I$, resolvem-se dois problemas convexos:
+\begin{equation}\label{eq:est1}
+\gamma^{\star}=\min\ \gamma\quad\text{s.a. Lema~\ref{lem:cruz}},
+\end{equation}
+\begin{equation}\label{eq:est2}
+\begin{aligned}
+&\min\ t\ \ \text{s.a. Lema~\ref{lem:cruz} com }\gamma=(1+\delta)\gamma^{\star},\\
+&\begin{bmatrix}tI&H_j\\H_j^{\top}&I\end{bmatrix}\succeq0,\ j=1,2.
+\end{aligned}
+\end{equation}
+Pelo complemento de Schur a última LMI equivale a $\|H_j\|^2\le t$ e, como $X\succeq\eta I$,
+\begin{equation}\label{eq:Kbound}
+\|K_j\|\le\|H_j\|\,\|X^{-1}\|\le\sqrt t/\eta.
+\end{equation}
+O segundo estágio reduz, assim, um \emph{limitante} de $\|K\|$ ao custo de uma folga $\delta$ em $\gamma$. Esse critério é convexo e substitui a penalização quadrática de $u$ (peso $R_u$), que age no sentido oposto ao custo $H_\infty$ \pend{ou norma $\ell_1$ de $K$, conforme o critério final}. Usou-se $\alpha=2$, $\eta=10^{-2}$, $x_{\max}=10^2$, $\delta=0{,}25$ e $\epsilon=10^{-5}$ nas desigualdades estritas, com YALMIP \citep{Lofberg:04} e SeDuMi \citep{Sturm:99}.
+
+\subsection{Implementação}
+
+A planta passa a ter cinco estados, $[x_F,y_F,\dot x_F,\dot y_F,\theta]$, com $\theta$ \emph{integrado} ($\dot\theta=\omega$) em vez de estimado, o que elimina a perda de quadrante e a inconsistência entre controlador e planta. O fluxo (\texttt{melhorias\_lpv\_run.m}) executa a síntese, a verificação por varredura, a comparação por simulação (\texttt{ode15s}) e a geração por código do modelo Simulink, com a referência, o controlador e a planta em blocos \textit{Interpreted MATLAB Function}, integrador com $x_0=[2;2;0;0;0]$ (igual à Fig.~7 do artigo), \textit{XY Graphs} e \textit{scopes}. Os ganhos do artigo permanecem disponíveis no mesmo código para comparação direta, na mesma planta e com a mesma referência.
+
+%===============================================================================
+\section{Resultados}\label{sec:res}
+
+\textbf{Síntese.} O estágio~1 resultou em $\gamma^{\star}=\pend{valor}$, com $\gamma$ garantido $(1+\delta)\gamma^{\star}=\pend{valor}$, e os ganhos nos vértices têm $\|K_1\|=\pend{valor}$ e $\|K_2\|=\pend{valor}$, a comparar com $25{,}01$ e $983{,}24$ do artigo. Os ganhos são $K_1=\pend{matriz $2\times4$}$ e $K_2=\pend{matriz $2\times4$}$.
+
+\textbf{Verificação.} Variou-se $\omega\in[-3,3]$ (25 pontos), inclusive fora da faixa de síntese, onde $\lambda$ satura, e, para o artigo, $\theta\in[0,2\pi]$ (361 pontos) $\times$ $\omega$. A Tabela~\ref{tb:comp} compara as métricas e a Fig.~\ref{fig:polos} mostra a parte real dos polos.
+
+\begin{table*}[t]
+\begin{center}
+\caption{Controlador do artigo (reproduzido) $\times$ aprimorado.}\label{tb:comp}
+\begin{tabular}{lcc}
+Métrica & Artigo & Aprimorado \\\hline
+$\max\mathrm{Re}\,\lambda(A_{cl})$ na varredura (meta: $<-2$) & \pend{valor} & \pend{valor} \\
+$\max\|K\|$ & \pend{valor} & \pend{valor} \\
+$\max\|T_{wz}\|_\infty$ medido & \pend{valor} & \pend{valor} \\
+$\gamma$ garantido & $0{,}2039$ (reportado) & \pend{valor} \\
+Salto de $K$ em $\theta=2\pi$ & \pend{valor} & $0$ (por construção) \\
+$\max\|\tau\|$ na simulação & \pend{valor} & \pend{valor} \\
+Erro RMS ($t>3$ s) & \pend{valor} & \pend{valor} \\ \hline
+\end{tabular}
+\end{center}
+\end{table*}
+
+\figura{fig-polos-varredura.png}{Parte real dos polos em malha fechada na varredura do parâmetro: aprimorado e artigo.}{fig:polos}
+
+\textbf{Simulação.} Usou-se a referência $x_d=\cos t$, $y_d=\sin t$, $t_f=10$ s e $x_0=[2;2;0;0;0]$. A Fig.~\ref{fig:xy} traz o gráfico XY do Simulink com o controlador aprimorado e a Fig.~\ref{fig:comp} compara erro e torque com o controlador do artigo.
+
+\figura{fig-xy-simulink-melhorias.png}{Gráfico XY do Simulink: referência e trajetória do robô com o controlador aprimorado.}{fig:xy}
+
+\figura{fig-erro-torque-comparacao.png}{Aprimorado $\times$ artigo: norma do erro $\|e(t)\|$ (acima) e do torque $\|\tau(t)\|$ em escala logarítmica (abaixo).}{fig:comp}
+
+\pend{Comentar, com base nas figuras e na Tabela~\ref{tb:comp}: redução de $\|K\|$ e de $\|\tau\|_{\max}$, tempo de acomodação e erro em regime.}
+
+%===============================================================================
+\section{Discussão}
+
+\textbf{Efeito de cada alteração.} O agendamento em $\omega$ torna os dois vértices fisicamente distintos ($\omega_1\ne\omega_2$) e elimina o salto de ganho, pois $K$ não depende de $\theta$. Os termos cruzados do Lema~\ref{lem:cruz} certificam a interpolação, e a integração de $\theta$ remove a divergência entre o modelo do projeto e o simulado. O critério \eqref{eq:est2} reduz o esforço de controle por um problema convexo, e $\eta$ e $\delta$ definem o compromisso entre norma do ganho e desempenho $H_\infty$ \pend{citar a variação testada, se houver}.
+
+\textbf{Conservadorismo e limites.} A estabilidade quadrática certifica $\omega(t)$ arbitrário na faixa, ao custo de conservadorismo; a alocação de polos vale como taxa de decaimento da função de Lyapunov, e não como região de autovalores para a dinâmica variante. A varredura fora da faixa de síntese é apenas numérica. A planta é nominal, sem ruído nem saturação de torque, e as velocidades vêm do estado, sem derivação numérica de sinais medidos.
+
+%===============================================================================
+\section{Conclusões}
+
+O controlador do artigo foi reproduzido e a ressíntese recuperou $\gamma$, $K_1$, $K_2$ e os polos publicados dentro das LMIs, mas a reprodução expôs vértices idênticos, termos cruzados não certificados e uma estimativa de $\theta$ inadequada. A versão aprimorada, agendada em $\omega$ no referencial do robô, com LMIs com termos cruzados e síntese em dois estágios, trata cada um desses pontos \pend{resumir em uma frase os números principais da Tabela~\ref{tb:comp}}.
+
+Como extensões: região LMI completa (faixa e/ou disco) para limitar a rapidez dos polos; restrição de torque nas LMIs e simulação com saturação; ruído de medição e derivada numérica; matriz de Lyapunov afim em $\omega$ com taxa de variação limitada; e trajetórias com maior curvatura.
+
+\section*{Declaração sobre o uso de IA}
+Ferramentas de inteligência artificial apoiaram a identificação de falhas na implementação, a organização do código e a estruturação deste texto em \LaTeX. A verificação dos resultados e a interpretação são de responsabilidade do autor.
+
+\bibliography{referencias}
+
+\end{document}
