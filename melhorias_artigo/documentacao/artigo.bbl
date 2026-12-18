@@ -4,36 +4,45 @@
 \providecommand{\urlprefix}{URL }
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
-  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup \urlstyle{rm}\Url}\fi
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup
+  \urlstyle{rm}\Url}\fi
 
 \bibitem[{Chilali and Gahinet(1996)}]{Chilali:96}
 Chilali, M. and Gahinet, P. (1996).
-\newblock {$H_\infty$} design with pole placement constraints: an {LMI} approach.
+\newblock {$H_\infty$} design with pole placement constraints: an {LMI}
+  approach.
 \newblock \emph{IEEE Transactions on Automatic Control}, 41(3), 358--367.
 
 \bibitem[{Gahinet and Apkarian(1994)}]{Gahinet:94}
 Gahinet, P. and Apkarian, P. (1994).
 \newblock A linear matrix inequality approach to {$H_\infty$} control.
-\newblock \emph{International Journal of Robust and Nonlinear Control}, 4(4), 421--448.
+\newblock \emph{International Journal of Robust and Nonlinear Control}, 4(4),
+  421--448.
 
 \bibitem[{Guo and Lu(s.d.)}]{Guo:artigo}
 Guo, H. and Lu, N. (s.d.).
-\newblock Robust {$H_\infty$} controller based on variable gain linear parameter varying and pole assignment of nonholonomic mobile robot trajectory tracking.
-\newblock Shenyang Ligong University (completar com veículo e ano de publicação).
+\newblock Robust {$H_\infty$} controller based on variable gain linear
+  parameter varying and pole assignment of nonholonomic mobile robot trajectory
+  tracking.
+\newblock Shenyang Ligong University (completar com veículo e ano de
+  publicação).
 
 \bibitem[{L{\"o}fberg(2004)}]{Lofberg:04}
 L{\"o}fberg, J. (2004).
 \newblock {YALMIP}: a toolbox for modeling and optimization in {MATLAB}.
-\newblock In \emph{Proceedings of the IEEE International Symposium on Computer Aided Control Systems Design}, 284--289.
+\newblock In \emph{Proceedings of the IEEE International Symposium on Computer
+  Aided Control Systems Design}, 284--289.
 
 \bibitem[{Santos(2026)}]{Frezzato:notas}
 Santos, L.A.F. (2026).
-\newblock Notas de aula de {PTC5920}: Controle de sistemas din{\^a}micos via otimiza{\c c}{\~a}o.
+\newblock Notas de aula de {PTC5920}: Controle de sistemas din{\^a}micos via
+  otimiza{\c c}{\~a}o.
 \newblock Escola Polit{\'e}cnica, Universidade de S{\~a}o Paulo.
 
 \bibitem[{Sturm(1999)}]{Sturm:99}
 Sturm, J.F. (1999).
-\newblock Using {SeDuMi} 1.02, a {MATLAB} toolbox for optimization over symmetric cones.
+\newblock Using {SeDuMi} 1.02, a {MATLAB} toolbox for optimization over
+  symmetric cones.
 \newblock \emph{Optimization Methods and Software}, 11(1--4), 625--653.
 
 \end{thebibliography}

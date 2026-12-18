@@ -56,14 +56,33 @@ B = [zeros(2); Jac(P,1,0)/P.M1];
 end
 
 function K = sched_new(G, om)
-ws = G.ws;
-if isscalar(ws)
+ws = G.ws(:).';
+if numel(ws) == 1
     K = G.K(:,:,1);
-else
-    lam = min(max((om - ws(1))/(ws(2) - ws(1)), 0), 1);
-    K = (1-lam)*G.K(:,:,1) + lam*G.K(:,:,2);
+    return;
 end
+
+if om <= ws(1)
+    K = G.K(:,:,1);
+    return;
 end
+
+if om >= ws(end)
+    K = G.K(:,:,end);
+    return;
+end
+
+idx = find(om >= ws, 1, 'last');
+if idx == numel(ws)
+    idx = numel(ws) - 1;
+end
+
+w1 = ws(idx);
+w2 = ws(idx + 1);
+lam = (om - w1) / (w2 - w1);
+K = (1 - lam) * G.K(:,:,idx) + lam * G.K(:,:,idx + 1);
+end
+
 
 function K = sched_paper(Pp, th)
 th = mod(th, 2*pi);

@@ -33,7 +33,7 @@ sizes.NumSampleTimes = 1;
 
 sys = simsizes(sizes);
 
-x0 = [1; 0; 0; 0];
+x0 = [2; 2; 0; 0];
 str = [];
 ts  = [0 0];
 end

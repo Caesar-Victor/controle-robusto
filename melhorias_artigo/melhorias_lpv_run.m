@@ -6,12 +6,14 @@ close all;
 
 opt.alpha      = 2;
 opt.omegaRange = [0.5 1.5];
+opt.ws         = [0.5 0.8 1.5];   % ponto assimétrico no politopo
 opt.eta        = 1e-1;
 opt.xMax       = 1e2;
 opt.gammaSlack = 0.25;
 opt.solver     = 'sedumi';
 opt.x0         = [2; 2; 0; 0; 0];
 opt.tf         = 10;
+
 
 baseDir = fileparts(mfilename('fullpath'));
 figDir = fullfile(baseDir, 'figures');
@@ -39,7 +41,13 @@ end
 function G = melhorias_lpv_synth(opt) %#ok<DEFNU>
 P = melhorias_lpv_sys('params');
 
-ws = unique(opt.omegaRange(:).');
+%ws = unique(opt.omegaRange(:).');
+if isfield(opt, 'ws') && ~isempty(opt.ws)
+    ws = unique(opt.ws(:).');
+else
+    ws = unique(opt.omegaRange(:).');
+end
+
 Nv = numel(ws);
 
 Av = cell(1, Nv);
@@ -114,12 +122,15 @@ end
 
 function melhorias_lpv_verify(G, Pp, opt, figDir)
 P = melhorias_lpv_sys('params');
-wg = linspace(-3, 3, 25);
+
+wRange = [-3 3];   % mesma faixa para ambos
+wg = linspace(wRange(1), wRange(2), 25);
 Bb = melhorias_lpv_sys('Bbody', P);
 
-wsPlot = linspace(min(G.ws), max(G.ws), 200).';
+wsPlot = linspace(wRange(1), wRange(2), 200).';
 newRe = zeros(size(wsPlot));
 newK = zeros(size(wsPlot));
+
 
 for k = 1:numel(wsPlot)
     w = wsPlot(k);
@@ -247,6 +258,8 @@ for i = 1:2
 
         tau(k, :) = (tauFb + tauFf).';
         err(k) = norm([ref(1) - xk(1); ref(4) - xk(2); ref(2) - xk(3); ref(5) - xk(4)]);
+        idx = t > 3;
+        simData(i).errRms = rms(err(idx));
         condJ(k) = cond(J);
         tauFbNorm(k) = norm(tauFb);
         tauFfNorm(k) = norm(tauFf);
@@ -368,6 +381,18 @@ try
     fprintf('  xf = [%.4f %.4f %.4f %.4f %.4f]\n', X(end,:));
     fprintf('  tau max por canal = [%.3f %.3f]\n', max(abs(tau(:,1))), max(abs(tau(:,2))));
     fprintf('  ||tau||max = %.3f\n', max(vecnorm(tau, 2, 2)));
+    idx = tX > 3;
+
+    if size(X,1) == size(R,1)
+        err = vecnorm([R(:,1) - X(:,1), ...
+            R(:,4) - X(:,2), ...
+            R(:,2) - X(:,3), ...
+            R(:,5) - X(:,4)], 2, 2);
+
+        fprintf('  RMS do erro para t > 3 s = %.4f\n', rms(err(idx)));
+    else
+        fprintf('  Nao foi possivel calcular o RMS: sinais com tamanhos diferentes.\n');
+    end
 
 catch ME
     fprintf('[Simulink] simulacao concluida, mas nao consegui ler os sinais: %s\n', ME.message);
