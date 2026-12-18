@@ -6,7 +6,7 @@ close all;
 
 opt.alpha      = 2;
 opt.omegaRange = [0.5 1.5];
-opt.eta        = 1e-2;
+opt.eta        = 1e-1;
 opt.xMax       = 1e2;
 opt.gammaSlack = 0.25;
 opt.solver     = 'sedumi';
@@ -14,6 +14,10 @@ opt.x0         = [2; 2; 0; 0; 0];
 opt.tf         = 10;
 
 baseDir = fileparts(mfilename('fullpath'));
+figDir = fullfile(baseDir, 'figures');
+if ~exist(figDir, 'dir')
+    mkdir(figDir);
+end
 
 G = melhorias_lpv_synth(opt);
 save(fullfile(baseDir, 'melhorias_gains.mat'), 'G');
@@ -21,8 +25,8 @@ save(fullfile(baseDir, 'melhorias_gains.mat'), 'G');
 Pp = paperGains();
 save(fullfile(baseDir, 'melhorias_gains_paper.mat'), 'Pp');
 
-melhorias_lpv_verify(G, Pp, opt);
-melhorias_lpv_compare_sim(opt);
+melhorias_lpv_verify(G, Pp, opt, figDir);
+melhorias_lpv_compare_sim(G, Pp, opt, figDir);
 melhorias_lpv_build_simulink(opt);
 melhorias_lpv_run_simulink(opt);
 end
@@ -108,49 +112,40 @@ for j = 1:Nv
 end
 end
 
-function melhorias_lpv_verify(G, Pp, opt)
+function melhorias_lpv_verify(G, Pp, opt, figDir)
 P = melhorias_lpv_sys('params');
 wg = linspace(-3, 3, 25);
 Bb = melhorias_lpv_sys('Bbody', P);
 
-maxRe = -inf;
-maxK = 0;
-maxH = NaN;
+wsPlot = linspace(min(G.ws), max(G.ws), 200).';
+newRe = zeros(size(wsPlot));
+newK = zeros(size(wsPlot));
 
-for w = wg
+for k = 1:numel(wsPlot)
+    w = wsPlot(k);
     K = melhorias_lpv_sys('sched_new', G, w);
-    maxRe = max(maxRe, max(real(eig(melhorias_lpv_sys('AmatB', w) + Bb * K))));
-    maxK = max(maxK, norm(K));
+    newRe(k) = max(real(eig(melhorias_lpv_sys('AmatB', w) + Bb * K)));
+    newK(k) = norm(K);
 end
 
-try
-    maxH = 0;
-    for w = linspace(G.ws(1), G.ws(end), 7)
-        Acl = melhorias_lpv_sys('AmatB', w) + Bb * melhorias_lpv_sys('sched_new', G, w);
-        sys = ss(Acl, [zeros(2); eye(2)], [eye(2) zeros(2)], 0);
-        maxH = max(maxH, norm(sys, inf));
-    end
-catch
-end
-
-fprintf('\n=== Verificação ===\n');
-fprintf('novo  : max Re(eig) (w em [-3,3]) = %.3f | max||K|| = %.2f | max||Twz||inf = %.4f\n', ...
-    maxRe, maxK, maxH);
-
-thg = linspace(0, 2*pi, 361);
-maxRe = -inf;
-maxK = 0;
+thg = linspace(0, 2*pi, 361).';
+paperRe = zeros(size(thg));
+paperK = zeros(size(thg));
 maxH = 0;
 
-for th = thg
+for k = 1:numel(thg)
+    th = thg(k);
     Bt = [zeros(2); melhorias_lpv_sys('Jac', P, cos(th), sin(th)) / P.M1];
     K = melhorias_lpv_sys('sched_paper', Pp, th);
 
-    for w = wg
-        maxRe = max(maxRe, max(real(eig(melhorias_lpv_sys('AmatX', w) + Bt * K))));
-    end
+    paperK(k) = norm(K);
 
-    maxK = max(maxK, norm(K));
+    maxReTh = -inf;
+    for w = wg
+        maxReTh = max(maxReTh, max(real(eig(melhorias_lpv_sys('AmatX', w) + Bt * K))));
+    end
+    paperRe(k) = maxReTh;
+
     try
         sys = ss(melhorias_lpv_sys('AmatX', 1) + Bt * K, [zeros(2); eye(2)], [eye(2) zeros(2)], 0);
         maxH = max(maxH, norm(sys, inf));
@@ -158,84 +153,183 @@ for th = thg
     end
 end
 
+fprintf('\n=== Verificação ===\n');
+fprintf('novo  : max Re(eig) (w em [-3,3]) = %.3f | max||K|| = %.2f\n', max(newRe), max(newK));
 fprintf('artigo: max Re(eig) (theta,w)       = %.3f | max||K|| = %.2f | max||Twz||inf = %.4f\n', ...
-    maxRe, maxK, maxH);
+    max(paperRe), max(paperK), maxH);
 fprintf('Meta: Re < -%.1f ; gamma garantido (novo) = %.4f ; gamma artigo = 0.2039\n', opt.alpha, G.gamma);
 fprintf('Salto de K em theta=2*pi: novo = 0 ; artigo = %.2e\n', norm(Pp.K1 - Pp.K2));
+
+fig = figure('Name', 'Verificacao de ganhos');
+clf(fig);
+
+subplot(2,2,1);
+plot(wsPlot, newRe, 'LineWidth', 1.2);
+grid on;
+xlabel('\omega');
+ylabel('max Re(eig)');
+title('Novo: estabilidade');
+
+subplot(2,2,2);
+plot(wsPlot, newK, 'LineWidth', 1.2);
+grid on;
+xlabel('\omega');
+ylabel('||K||');
+title('Novo: norma do ganho');
+
+subplot(2,2,3);
+plot(thg, paperRe, 'LineWidth', 1.2);
+grid on;
+xlabel('\theta');
+ylabel('max Re(eig)');
+title('Artigo: estabilidade');
+
+subplot(2,2,4);
+plot(thg, paperK, 'LineWidth', 1.2);
+grid on;
+xlabel('\theta');
+ylabel('||K||');
+title('Artigo: norma do ganho');
+
+saveFigure(fig, 'verificacao_ganhos', figDir);
 end
 
-function melhorias_lpv_compare_sim(opt)
+function melhorias_lpv_compare_sim(G, Pp, opt, figDir)
 sels = {'new', 'paper'};
-baseDir = fileparts(mfilename('fullpath'));
+colors = lines(2);
+P = melhorias_lpv_sys('params');
 
-fig1 = figure('Name', 'Trajetoria');
-clf(fig1);
-ax1 = axes('Parent', fig1);
-hold(ax1, 'on');
-grid(ax1, 'on');
-axis(ax1, 'equal');
-plot(ax1, cos(0:0.01:2*pi), sin(0:0.01:2*pi), 'k--', 'DisplayName', 'ref');
-
-fig2 = figure('Name', 'Erro e torque');
-clf(fig2);
-
-axErr = subplot(2,1,1, 'Parent', fig2);
-hold(axErr, 'on');
-grid(axErr, 'on');
-ylabel(axErr, '||erro||');
-
-axTau = subplot(2,1,2, 'Parent', fig2);
-hold(axTau, 'on');
-grid(axTau, 'on');
-ylabel(axTau, '||\tau||');
-xlabel(axTau, 't [s]');
-
-simData = struct();
+simData = struct('sel', {}, 't', {}, 'X', {}, 'tau', {}, 'err', {}, ...
+                 'condJ', {}, 'tauFbNorm', {}, 'tauFfNorm', {});
 
 for i = 1:2
     sel = sels{i};
 
-    f = @(t, x) melhorias_lpv_sys('plant', [x; melhorias_lpv_sys('ctrl', x, melhorias_lpv_sys('ref', t), sel)]);
+    f = @(t, x) melhorias_lpv_sys('plant', ...
+        [x; melhorias_lpv_sys('ctrl', x, melhorias_lpv_sys('ref', t), sel)]);
     sol = ode15s(f, [0 opt.tf], opt.x0);
 
     t = linspace(0, opt.tf, 2000).';
     X = deval(sol, t).';
+
     tau = zeros(numel(t), 2);
     err = zeros(numel(t), 1);
+    condJ = zeros(numel(t), 1);
+    tauFbNorm = zeros(numel(t), 1);
+    tauFfNorm = zeros(numel(t), 1);
 
     for k = 1:numel(t)
         xk = X(k, :).';
         ref = melhorias_lpv_sys('ref', t(k));
-        tau(k, :) = melhorias_lpv_sys('ctrl', xk, ref, sel).';
-        err(k) = norm([cos(t(k)) - X(k,1); sin(t(k)) - X(k,2)]);
+
+        c = cos(xk(5));
+        s = sin(xk(5));
+        J = melhorias_lpv_sys('Jac', P, c, s);
+        om = (-xk(3) * s + xk(4) * c) / P.d;
+
+        x1 = [ref(1) - xk(1); ref(4) - xk(2)];
+        de = [ref(2) - xk(3); ref(5) - xk(4)];
+        x2 = de + x1;
+
+        if strcmp(sel, 'new')
+            Rt = [c s; -s c];
+            z = [Rt * x1; Rt * (de + G.alpha * x1)];
+            K = melhorias_lpv_sys('sched_new', G, om);
+            tauFb = -K * z;
+        else
+            K = melhorias_lpv_sys('sched_paper', Pp, xk(5));
+            tauFb = -K * [x1; de + x1];
+        end
+
+        M2 = P.M1 / J;
+        V2 = -M2 * om * [0 -1; 1 0];
+        tauFf = M2 * [ref(3); ref(6)] + V2 * [ref(2); ref(5)];
+
+        tau(k, :) = (tauFb + tauFf).';
+        err(k) = norm([ref(1) - xk(1); ref(4) - xk(2); ref(2) - xk(3); ref(5) - xk(4)]);
+        condJ(k) = cond(J);
+        tauFbNorm(k) = norm(tauFb);
+        tauFfNorm(k) = norm(tauFf);
     end
 
-    plot(ax1, X(:,1), X(:,2), 'DisplayName', sel);
-    plot(axErr, t, err, 'DisplayName', sel);
-    plot(axTau, t, vecnorm(tau, 2, 2), 'DisplayName', sel);
-
-    fprintf('\n[%s]\n', sel);
-    fprintf('  t: [%.3f, %.3f], N = %d\n', t(1), t(end), numel(t));
-    fprintf('  x0 = [%.4f %.4f %.4f %.4f %.4f]\n', X(1,:));
-    fprintf('  xf = [%.4f %.4f %.4f %.4f %.4f]\n', X(end,:));
-    fprintf('  x range: x=[%.4f, %.4f], y=[%.4f, %.4f]\n', min(X(:,1)), max(X(:,1)), min(X(:,2)), max(X(:,2)));
-    fprintf('  tau max por canal = [%.3f %.3f]\n', max(abs(tau(:,1))), max(abs(tau(:,2))));
-    fprintf('  ||tau||max = %.3f\n', max(vecnorm(tau, 2, 2)));
-    fprintf('  erro RMS (t>3s) = %.6f\n', sqrt(mean(err(t > 3).^2)));
-
-    simData.(sel).t = t;
-    simData.(sel).X = X;
-    simData.(sel).tau = tau;
-    simData.(sel).err = err;
+    simData(i).sel = sel;
+    simData(i).t = t;
+    simData(i).X = X;
+    simData(i).tau = tau;
+    simData(i).err = err;
+    simData(i).condJ = condJ;
+    simData(i).tauFbNorm = tauFbNorm;
+    simData(i).tauFfNorm = tauFfNorm;
 end
 
-legend(ax1, 'Location', 'best');
-legend(axErr, 'Location', 'best');
-legend(axTau, 'Location', 'best');
-drawnow;
-shg;
+fig1 = figure('Name', 'Trajetoria');
+clf(fig1);
+hold on;
+grid on;
+axis equal;
+th = linspace(0, 2*pi, 400);
+plot(cos(th), sin(th), 'k--', 'LineWidth', 1.1, 'DisplayName', 'referência');
+for i = 1:2
+    plot(simData(i).X(:,1), simData(i).X(:,2), 'LineWidth', 1.2, ...
+        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+end
+xlabel('x');
+ylabel('y');
+title('Trajetória no plano');
+legend('Location', 'best');
+saveFigure(fig1, 'trajetoria_plano', figDir);
 
-save(fullfile(baseDir, 'melhorias_compare_sim_data.mat'), 'simData');
+fig2 = figure('Name', 'Erro e torque');
+clf(fig2);
+
+subplot(2,1,1);
+hold on;
+grid on;
+for i = 1:2
+    plot(simData(i).t, simData(i).err, 'LineWidth', 1.2, ...
+        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+end
+xlabel('t [s]');
+ylabel('||erro||');
+title('Erro de rastreamento');
+legend('Location', 'best');
+
+subplot(2,1,2);
+hold on;
+grid on;
+for i = 1:2
+    plot(simData(i).t, vecnorm(simData(i).tau, 2, 2), 'LineWidth', 1.2, ...
+        'Color', colors(i,:), 'DisplayName', simData(i).sel);
+end
+xlabel('t [s]');
+ylabel('||\tau||');
+title('Norma do torque');
+legend('Location', 'best');
+saveFigure(fig2, 'erro_torque', figDir);
+
+fig3 = figure('Name', 'Estados');
+clf(fig3);
+hold on;
+grid on;
+for i = 1:2
+    plot(simData(i).t, simData(i).X(:,1), 'LineWidth', 1.1, ...
+        'Color', colors(i,:), 'DisplayName', [simData(i).sel ' - x']);
+    plot(simData(i).t, simData(i).X(:,2), '--', 'LineWidth', 1.1, ...
+        'Color', colors(i,:), 'DisplayName', [simData(i).sel ' - y']);
+end
+xlabel('t [s]');
+ylabel('estados');
+title('Histórico dos estados');
+legend('Location', 'best');
+saveFigure(fig3, 'historico_estados', figDir);
+end
+
+function saveFigure(fig, baseName, figDir)
+if ~exist(figDir, 'dir')
+    mkdir(figDir);
+end
+exportgraphics(fig, fullfile(figDir, [baseName '.png']), 'Resolution', 300);
+exportgraphics(fig, fullfile(figDir, [baseName '.pdf']), 'ContentType', 'vector');
 end
 
 function melhorias_lpv_run_simulink(opt)

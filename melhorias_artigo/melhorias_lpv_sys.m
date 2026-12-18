@@ -94,30 +94,35 @@ if isempty(S)
     baseDir = fileparts(mfilename('fullpath'));
     a = load(fullfile(baseDir, 'melhorias_gains.mat'));
     b = load(fullfile(baseDir, 'melhorias_gains_paper.mat'));
-    S.new = a.G; S.paper = b.Pp;
+    S.new = a.G;
+    S.paper = b.Pp;
 end
 
 P = params();
-th = x(5); c = cos(th); s = sin(th);
+th = x(5);
+c = cos(th);
+s = sin(th);
 dq = x(3:4);
-om = (-dq(1)*s + dq(2)*c)/P.d;
+om = (-dq(1) * s + dq(2) * c) / P.d;
 
 x1 = [ref(1) - x(1); ref(4) - x(2)];
 de = [ref(2) - x(3); ref(5) - x(4)];
-x2 = de + x1;
 
-if strcmp(sel,'new')
+if strcmp(sel, 'new')
+    alpha = S.new.alpha;
     Rt = [c s; -s c];
-    z  = [Rt*x1; Rt*x2];
-    uc = -sched_new(S.new, om)*z;
+    x2 = de + alpha * x1;
+    z = [Rt * x1; Rt * x2];
+    uc = -sched_new(S.new, om) * z;
 else
-    uc = -sched_paper(S.paper, th)*[x1; x2];
+    x2 = de + x1;
+    uc = -sched_paper(S.paper, th) * [x1; x2];
 end
 
-J  = Jac(P, c, s);
-M2 = P.M1/J;
-V2 = -M2*om*[0 -1; 1 0];
-tau = uc + M2*[ref(3); ref(6)] + V2*[ref(2); ref(5)];
+J = Jac(P, c, s);
+M2 = P.M1 / J;
+V2 = -M2 * om * [0 -1; 1 0];
+tau = uc + M2 * [ref(3); ref(6)] + V2 * [ref(2); ref(5)];
 end
 
 function C = local_hinf(Nv, Tij, g, eps_)
