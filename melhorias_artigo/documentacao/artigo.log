@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.10.5)  20 DEC 2026 19:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.10.5)  20 DEC 2026 20:21
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -349,12 +349,7 @@ File: figures/trajetoria_seguida_orig.png Graphic file (type png)
 <use figures/trajetoria_seguida_orig.png>
 Package pdftex.def Info: figures/trajetoria_seguida_orig.png  used on input line 160.
 (pdftex.def)             Requested size: 239.00298pt x 101.01602pt.
- [2 <./figures/trajetoria_seguida_orig.png>]
-Overfull \hbox (50.48091pt too wide) in paragraph at lines 181--183
-\T1/aer/m/n/10 Expressando os er-ros no re-fe-ren-cial do robô, $\OML/cmm/m/it/10 z \OT1/cmr/m/n/10 = [](\OML/cmm/m/it/10 R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 ; R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )) \OML/cmm/m/it/10 x$\T1/aer/m/n/10 ,
- []
-
-[3]
+ [2 <./figures/trajetoria_seguida_orig.png>] [3]
 <figures/planta.png, id=30, 949.5475pt x 523.9575pt>
 File: figures/planta.png Graphic file (type png)
 <use figures/planta.png>
@@ -363,18 +358,18 @@ Package pdftex.def Info: figures/planta.png  used on input line 291.
 <figures/verificacao_ganhos.png, id=31, 491.436pt x 318.2289pt>
 File: figures/verificacao_ganhos.png Graphic file (type png)
 <use figures/verificacao_ganhos.png>
-Package pdftex.def Info: figures/verificacao_ganhos.png  used on input line 315.
+Package pdftex.def Info: figures/verificacao_ganhos.png  used on input line 317.
 (pdftex.def)             Requested size: 239.00298pt x 154.76813pt.
  [4 <./figures/planta.png> <./figures/verificacao_ganhos.png (PNG copy)>]
 <figures/trajetoria_plano.png, id=36, 479.1501pt x 320.8788pt>
 File: figures/trajetoria_plano.png Graphic file (type png)
 <use figures/trajetoria_plano.png>
-Package pdftex.def Info: figures/trajetoria_plano.png  used on input line 332.
+Package pdftex.def Info: figures/trajetoria_plano.png  used on input line 334.
 (pdftex.def)             Requested size: 239.00298pt x 160.0571pt.
 <figures/erro_torque.png, id=37, 478.1865pt x 320.1561pt>
 File: figures/erro_torque.png Graphic file (type png)
 <use figures/erro_torque.png>
-Package pdftex.def Info: figures/erro_torque.png  used on input line 334.
+Package pdftex.def Info: figures/erro_torque.png  used on input line 336.
 (pdftex.def)             Requested size: 239.00298pt x 160.01903pt.
  [5 <./figures/trajetoria_plano.png (PNG copy)> <./figures/erro_torque.png (PNG copy)>] (./artigo.bbl) [6] (./artigo.aux)
  ***********
@@ -391,7 +386,7 @@ Here is how much of TeX's memory you used:
  1141 hyphenation exceptions out of 8191
  59i,13n,67p,1261b,612s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmb10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb>
-Output written on artigo.pdf (6 pages, 645158 bytes).
+Output written on artigo.pdf (6 pages, 648222 bytes).
 PDF statistics:
  126 PDF objects out of 1000 (max. 8388607)
  72 compressed objects within 1 object stream

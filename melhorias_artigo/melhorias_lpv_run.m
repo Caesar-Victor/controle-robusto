@@ -16,10 +16,11 @@ opt.tf         = 7;
 
 
 baseDir = fileparts(mfilename('fullpath'));
-figDir = fullfile(baseDir, 'figures');
+figDir = fullfile(baseDir, 'documentacao', 'figures');
 if ~exist(figDir, 'dir')
     mkdir(figDir);
 end
+
 
 G = melhorias_lpv_synth(opt);
 save(fullfile(baseDir, 'melhorias_gains.mat'), 'G');
@@ -136,52 +137,27 @@ function melhorias_lpv_verify(G, Pp, opt, figDir)
 P = melhorias_lpv_sys('params');
 
 wRange = [-3 3];
-wg = linspace(wRange(1), wRange(2), 25);
-Bb = melhorias_lpv_sys('Bbody', P);
-
 wsPlot = linspace(wRange(1), wRange(2), 25).';
-newRe = zeros(size(wsPlot));
-newK = zeros(size(wsPlot));
-
-for k = 1:numel(wsPlot)
-    w = wsPlot(k);
-    K = melhorias_lpv_sys('sched_new', G, w);
-    newRe(k) = max(real(eig(melhorias_lpv_sys('AmatB', w) + Bb * K)));
-    newK(k) = norm(K);
-end
-
+wg = wsPlot.';
 thg = linspace(0, 2*pi, 361).';
-paperRe = zeros(size(thg));
-paperK = zeros(size(thg));
-maxH = 0;
+wFair = linspace(0.5, 1.5, 25).';
 
-for k = 1:numel(thg)
-    th = thg(k);
-    Bt = [zeros(2); melhorias_lpv_sys('Jac', P, cos(th), sin(th)) / P.M1];
-    K = melhorias_lpv_sys('sched_paper', Pp, th);
+Bb = melhorias_lpv_sys('Bbody', P);
+Bw = [zeros(2); eye(2)];
+Cz = [eye(2) zeros(2)];
 
-    paperK(k) = norm(K);
-
-    maxReTh = -inf;
-    for w = wg
-        maxReTh = max(maxReTh, max(real(eig(melhorias_lpv_sys('AmatX', w) + Bt * K))));
-    end
-    paperRe(k) = maxReTh;
-
-    try
-        sys = ss(melhorias_lpv_sys('AmatX', 1) + Bt * K, [zeros(2); eye(2)], ...
-            [eye(2) zeros(2)], 0);
-        maxH = max(maxH, norm(sys, inf));
-    catch
-    end
-end
+[newRe, newK, fair] = sweepNewMetrics(G, P, Bb, Bw, Cz, wsPlot, wFair);
+[paperRe, paperK, maxH, paperFair] = sweepPaperMetrics(Pp, P, wg, thg, Bw, Cz, wFair);
 
 fprintf('\n=== Verificação ===\n');
 fprintf('novo  : max Re(eig) (w em [-3,3]) = %.3f | max||K|| = %.2f\n', max(newRe), max(newK));
 fprintf('artigo: max Re(eig) (theta,w)       = %.3f | max||K|| = %.2f | max||Twz||inf = %.4f\n', ...
     max(paperRe), max(paperK), maxH);
+fprintf('justa : max Re(eig) (w em [0.5,1.5]) = %.3f | ||T_wz||inf medido = %.4f | artigo = 0.0066\n', ...
+    fair.maxRe, fair.maxHinf);
 fprintf('Meta: Re < -%.1f ; gamma garantido (novo) = %.4f ; gamma artigo = 0.2039\n', opt.alpha, G.gamma);
 fprintf('Salto de K em theta=2*pi: novo = 0 ; artigo = %.2e\n', norm(Pp.K1 - Pp.K2));
+fprintf('artigo: max Re(eig) (w em [0.5,1.5]) = %.3f\n', paperFair.maxRe);
 
 fig = figure('Name', 'Verificacao de ganhos');
 clf(fig);
@@ -217,6 +193,89 @@ title('Artigo: norma do ganho');
 saveFigure(fig, 'verificacao_ganhos', figDir);
 end
 
+function [newRe, newK, fair] = sweepNewMetrics(G, P, Bb, Bw, Cz, wsPlot, wFair)
+wAll = unique([wsPlot; wFair]);
+newReAll = zeros(size(wAll));
+newKAll = zeros(size(wAll));
+hinfAll = nan(size(wAll));
+isFair = ismember(wAll, wFair);
+
+for k = 1:numel(wAll)
+    w = wAll(k);
+    K = melhorias_lpv_sys('sched_new', G, w);
+    Acl = melhorias_lpv_sys('AmatB', w) + Bb * K;
+
+    newReAll(k) = max(real(eig(Acl)));
+    newKAll(k) = norm(K);
+
+    if isFair(k)
+        try
+            hinfAll(k) = norm(ss(Acl, Bw, Cz, 0), inf);
+        catch
+        end
+    end
+end
+
+[~, idxPlot] = ismember(wsPlot, wAll);
+newRe = newReAll(idxPlot);
+newK = newKAll(idxPlot);
+
+fairRe = newReAll(isFair);
+fairHinf = hinfAll(isFair);
+fairRe = fairRe(isfinite(fairRe));
+fairHinf = fairHinf(isfinite(fairHinf));
+
+if isempty(fairRe)
+    fair.maxRe = NaN;
+else
+    fair.maxRe = max(fairRe);
+end
+
+if isempty(fairHinf)
+    fair.maxHinf = NaN;
+else
+    fair.maxHinf = max(fairHinf);
+end
+end
+
+function [paperRe, paperK, maxH, paperFair] = sweepPaperMetrics(Pp, P, wg, thg, Bw, Cz, wFair)
+paperRe = zeros(size(thg));
+paperK = zeros(size(thg));
+paperFairRe = zeros(size(thg));
+maxH = NaN;
+
+for k = 1:numel(thg)
+    th = thg(k);
+    Bt = [zeros(2); melhorias_lpv_sys('Jac', P, cos(th), sin(th)) / P.M1];
+    K = melhorias_lpv_sys('sched_paper', Pp, th);
+
+    paperK(k) = norm(K);
+
+    maxReTh = -inf;
+    for w = wg
+        maxReTh = max(maxReTh, max(real(eig(melhorias_lpv_sys('AmatX', w) + Bt * K))));
+    end
+    paperRe(k) = maxReTh;
+
+    maxReFairTh = -inf;
+    for kk = 1:numel(wFair)
+        w = wFair(kk);
+        maxReFairTh = max(maxReFairTh, max(real(eig(melhorias_lpv_sys('AmatX', w) + Bt * K))));
+    end
+    paperFairRe(k) = maxReFairTh;
+
+    try
+        h = norm(ss(melhorias_lpv_sys('AmatX', 1) + Bt * K, Bw, Cz, 0), inf);
+        if isnan(maxH) || h > maxH
+            maxH = h;
+        end
+    catch
+    end
+end
+
+paperFair.maxRe = max(paperFairRe);
+end
+
 function melhorias_lpv_compare_sim(G, Pp, opt, figDir)
 sels = {'new', 'paper'};
 labels = {'Aprimorado', 'Artigo'};
@@ -245,6 +304,7 @@ for i = 1:2
     condJ = zeros(numel(t), 1);
     tauFbNorm = zeros(numel(t), 1);
     tauFfNorm = zeros(numel(t), 1);
+    omVec = zeros(numel(t), 1);
 
     for k = 1:numel(t)
         xk = X(k, :).';
@@ -254,6 +314,7 @@ for i = 1:2
         s = sin(xk(5));
         J = melhorias_lpv_sys('Jac', P, c, s);
         om = (-xk(3) * s + xk(4) * c) / P.d;
+        omVec(k) = om;
 
         ePos = [ref(1) - xk(1); ref(4) - xk(2)];
         de = [ref(2) - xk(3); ref(5) - xk(4)];
@@ -278,6 +339,21 @@ for i = 1:2
         condJ(k) = cond(J);
         tauFbNorm(k) = norm(tauFb);
         tauFfNorm(k) = norm(tauFf);
+    end
+    
+    t_out = t(find(omVec < 0.5 | omVec > 1.5, 1, 'last'));
+    fprintf('%s: omega fora de [0.5,1.5] ate t = %.3f s\n', labels{i}, t_out);
+
+    [~, k] = max(vecnorm(tau, 2, 2));
+
+    [~, k] = max(vecnorm(tau, 2, 2));
+    fprintf('Pico em t = %.6g s, omega = %.6g\n', t(k), omVec(k));
+
+    tolOmega = 0.1;
+    if abs(omVec(k) - 1) > tolOmega
+        causaTxt = sprintf('consistente com a perda de estabilidade fora de omega=1 (omega=%.6g)', omVec(k));
+    else
+        causaTxt = 'cuja causa não foi investigada';
     end
 
     idx = t > 3;
@@ -364,7 +440,6 @@ if ~exist(figDir, 'dir')
     mkdir(figDir);
 end
 exportgraphics(fig, fullfile(figDir, [baseName '.png']), 'Resolution', 300);
-exportgraphics(fig, fullfile(figDir, [baseName '.pdf']), 'ContentType', 'vector');
 end
 
 function melhorias_lpv_run_simulink(opt)

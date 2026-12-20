@@ -1,15 +1,15 @@
 # Fdb version 4
-["bibtex artigo"] 1797804399.44508 "artigo.aux" "artigo.bbl" "artigo" 1797804402.11704 0
+["bibtex artigo"] 1797808328.94947 "artigo.aux" "artigo.bbl" "artigo" 1797808915.82944 0
   "./ifacconf.bst" 1633534322 30606 0a94c3be66b01cc15224e14423d70f48 ""
-  "./referencias.bib" 1797558690.57399 1773 4de7578652a54a1dde00a0b3229566d7 ""
-  "artigo.aux" 1797804401.33246 5275 5aebc8ecb83ca2956db36e0bb796160e "pdflatex"
+  "./referencias.bib" 1797806512.72212 1778 abeff179af6fbc872fe3c1ed6570fdc0 ""
+  "artigo.aux" 1797808914.93257 5275 ec952aa8268f8122d5b000db7ddd2769 "pdflatex"
   (generated)
   "artigo.bbl"
   "artigo.blg"
   (rewritten before read)
-["pdflatex"] 1797804399.78204 "/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" "artigo.pdf" "artigo" 1797804402.11765 0
+["pdflatex"] 1797808912.83289 "/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" "artigo.pdf" "artigo" 1797808915.82995 0
   "/etc/texmf/web2c/texmf.cnf" 1791227174.53638 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" 1797801098.54225 34796 e3e94fa83b410ecf8af762345920fdb7 ""
+  "/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex" 1797808911.52394 36405 81411ea75655bcde830b26e11a3e50e0 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm1000.tfm" 1136768653 3584 adb004a0c8e7c46ee66cad73671f37b4 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/ae/aeb10.tfm" 1136768653 6132 78e5594f4fe2bad148a7cb22806d1f42 ""
@@ -127,14 +127,14 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1769369718 41603 27f93b3067076450172040dcd57ca8b3 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1791228333 5541477 3118940318599480888143717dd32d64 ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1791228426 3639124 5a69f0c16e34707dc2088276289a1285 ""
-  "artigo.aux" 1797804401.33246 5275 5aebc8ecb83ca2956db36e0bb796160e "pdflatex"
-  "artigo.bbl" 1797804399.76344 1855 9f60aea0ead3e8b29ac1cd84a59640fc "bibtex artigo"
-  "artigo.tex" 1797801098.54225 34796 e3e94fa83b410ecf8af762345920fdb7 ""
-  "figures/erro_torque.png" 1797802860.97174 89212 0587af76389e0858d677402558f6bdd2 ""
+  "artigo.aux" 1797808914.93257 5275 ec952aa8268f8122d5b000db7ddd2769 "pdflatex"
+  "artigo.bbl" 1797808329.20009 1860 331bd732b291e46f6c49954b867d2ec8 "bibtex artigo"
+  "artigo.tex" 1797808911.52394 36405 81411ea75655bcde830b26e11a3e50e0 ""
+  "figures/erro_torque.png" 1797808014.45931 89212 e83f3dd68524a312c623622fc10b5c7e ""
   "figures/planta.png" 1797804240.15613 46884 aa6594767ca6bc69d646fd12dc407887 ""
-  "figures/trajetoria_plano.png" 1797802852.76956 78533 5b56b736cbea3e111692d3ac3abefd28 ""
+  "figures/trajetoria_plano.png" 1797808006.28716 78533 058335548bca4c58f71e3440c7a9c45e ""
   "figures/trajetoria_seguida_orig.png" 1797803581.23514 31564 03e88a3506b6a6a7b3531fb8c92e4b77 ""
-  "figures/verificacao_ganhos.png" 1797802837.97422 132594 f927550cec286903e53d9d35cf37771b ""
+  "figures/verificacao_ganhos.png" 1797807991.29888 132594 4ab7e98b64488b20ef44d6d769cd7dc9 ""
   "ifacconf.cls" 1633534322 65509 4f55878f71691d56a61642cb8e426222 ""
   (generated)
   "artigo.aux"

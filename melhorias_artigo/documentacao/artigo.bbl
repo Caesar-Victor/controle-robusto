@@ -16,10 +16,10 @@ Gahinet, P. and Apkarian, P. (1994).
 \newblock A linear matrix inequality approach to {$H_\infty$} control.
 \newblock \emph{International Journal of Robust and Nonlinear Control}, 4(4), 421--448.
 
-\bibitem[{Guo and Lu(s.d.)}]{Guo:artigo}
-Guo, H. and Lu, N. (s.d.).
+\bibitem[{Guo and Lu(2018)}]{Guo:artigo}
+Guo, H. and Lu, N. (2018).
 \newblock Robust {$H_\infty$} controller based on variable gain linear parameter varying and pole assignment of nonholonomic mobile robot trajectory tracking.
-\newblock Shenyang Ligong University (completar com veículo e ano de publicação).
+\newblock Shenyang Ligong University 2018 Chinese Control And Decision Conference (CCDC).
 
 \bibitem[{L{\"o}fberg(2004)}]{Lofberg:04}
 L{\"o}fberg, J. (2004).
