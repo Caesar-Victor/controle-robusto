@@ -1,52 +1,52 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.7.2)  18 DEC 2026 16:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian) (preloaded format=pdflatex 2026.10.5)  20 DEC 2026 19:06
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**"c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex"
-(c:/Users/victornp/OneDrive - IPT - Inst. de Pesq. Tecn. do Est. de S.Paulo/Documentos/POLI/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex
-LaTeX2e <2026-06-01>
-L3 programming layer <2026-06-18>
-(ifacconf.cls
+**/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex
+(/home/victor/Documentos/Poli/Mestrado/Controle/controle-robusto/melhorias_artigo/documentacao/artigo.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
+(./ifacconf.cls
 Document Class: ifacconf 2008/04/14, 3.2ModD: IFAC conferences
 
-\@frontmatterwidth=\dimen150
-\@bls=\dimen151
+\@frontmatterwidth=\dimen148
+\@bls=\dimen149
 \eqntopsep=\skip49
-\eqnarraycolsep=\dimen152
-\labelwidthi=\dimen153
-\labelwidthii=\dimen154
-\labelwidthiii=\dimen155
-\labelwidthiv=\dimen156
-\@maxlistdepth=\count276
+\eqnarraycolsep=\dimen150
+\labelwidthi=\dimen151
+\labelwidthii=\dimen152
+\labelwidthiii=\dimen153
+\labelwidthiv=\dimen154
+\@maxlistdepth=\count275
 \eqnbaselineskip=\skip50
 \eqnlineskip=\skip51
-\mathindent=\dimen157
-\rulepreskip=\dimen158
-\rulepostskip=\dimen159
-\Arrayrulewidth=\dimen160
-\crulepostskip=\dimen161
-\@Ldec=\dimen162
-\@Rdec=\dimen163
-\@Lpmdec=\dimen164
-\@Rpmdec=\dimen165
-\c@section=\count277
-\c@subsection=\count278
-\c@subsubsection=\count279
-\c@paragraph=\count280
-\c@subparagraph=\count281
-(C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/tools\theorem.sty
+\mathindent=\dimen155
+\rulepreskip=\dimen156
+\rulepostskip=\dimen157
+\Arrayrulewidth=\dimen158
+\crulepostskip=\dimen159
+\@Ldec=\dimen160
+\@Rdec=\dimen161
+\@Lpmdec=\dimen162
+\@Rpmdec=\dimen163
+\c@section=\count276
+\c@subsection=\count277
+\c@subsubsection=\count278
+\c@paragraph=\count279
+\c@subparagraph=\count280
+(/usr/share/texlive/texmf-dist/tex/latex/tools/theorem.sty
 Package: theorem 2024/08/06 v2.2c Theorem extension package (FMi)
 \theorem@style=\toks17
 \theorem@bodyfont=\toks18
 \theorempreskipamount=\skip52
 \theorempostskipamount=\skip53
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/tools\thp.sty
+ (/usr/share/texlive/texmf-dist/tex/latex/tools/thp.sty
 File: thp.sty 2024/08/06 v2.2c Theorem extension package (FMi)
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\newlfont.sty
+)) (/usr/share/texlive/texmf-dist/tex/latex/base/newlfont.sty
 Package: newlfont 1998/08/17 v2.2m Standard LaTeX package
 LaTeX Info: Redefining \em on input line 57.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\latexsym.sty
+ (/usr/share/texlive/texmf-dist/tex/latex/base/latexsym.sty
 Package: latexsym 1998/08/17 v2.2e Standard LaTeX package (lasy symbols)
 \symlasy=\mathgroup4
 LaTeX Font Info:    Overwriting symbol font `lasy' in version `bold'
@@ -59,44 +59,44 @@ LaTeX Info: Redefining \bf on input line 598.
 LaTeX Info: Redefining \it on input line 599.
 LaTeX Info: Redefining \sl on input line 600.
 LaTeX Info: Redefining \sc on input line 601.
-\c@thm=\count282
-\c@alg=\count283
-\c@algorithm=\count284
-\c@note=\count285
-\c@summ=\count286
-\c@case=\count287
-\@tempcntc=\count288
-\c@figure=\count289
-\c@table=\count290
+\c@thm=\count281
+\c@alg=\count282
+\c@algorithm=\count283
+\c@note=\count284
+\c@summ=\count285
+\c@case=\count286
+\@tempcntc=\count287
+\c@figure=\count288
+\c@table=\count289
 \t@glob@notes=\toks19
 \t@loc@notes=\toks20
-\note@cnt=\count291
-\c@author=\count292
-\n@author=\count293
-\c@collab=\count294
-\n@collab=\count295
-\c@address=\count296
-\sv@mathsurround=\dimen166
-\sv@hyphenpenalty=\count297
-\prev@elem=\count298
-\cur@elem=\count299
+\note@cnt=\count290
+\c@author=\count291
+\n@author=\count292
+\c@collab=\count293
+\n@collab=\count294
+\c@address=\count295
+\sv@mathsurround=\dimen164
+\sv@hyphenpenalty=\count296
+\prev@elem=\count297
+\cur@elem=\count298
 \fm@box=\box53
-\fm@size=\dimen167
+\fm@size=\dimen165
 \t@abstract=\box54
 \t@keyword=\box55
-\rep@mod=\count300
-\t@xtheight=\dimen168
-\@logoheight=\dimen169
-\@pubyear=\count301
-\c@firstpage=\count302
-\c@lastpage=\count303
+\rep@mod=\count299
+\t@xtheight=\dimen166
+\@logoheight=\dimen167
+\@pubyear=\count300
+\c@firstpage=\count301
+\c@lastpage=\count302
 \slashbox=\box56
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <7> on input line 1506.
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <5> on input line 1506.
 LaTeX Font Info:    Trying to load font information for U+lasy on input line 1506.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\ulasy.fd
+ (/usr/share/texlive/texmf-dist/tex/latex/base/ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
 \Slashbox=\box57
@@ -106,51 +106,51 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <8> on input line 1507.
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <6> on input line 1507.
-\@frontindent=\dimen170
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
-Package: graphicx 2026-05-17 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty
-Package: keyval 2026-05-17 v1.15 key=value parser (DPC)
+\@frontindent=\dimen168
+) (/usr/share/texlive/texmf-dist/tex/latex/graphics/graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+ (/usr/share/texlive/texmf-dist/tex/latex/graphics/keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
 \KV@toks@=\toks21
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
-Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/graphics/graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+ (/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.cfg
+) (/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
 )
 Package graphics Info: Driver file: pdftex.def on input line 106.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def
+ (/usr/share/texlive/texmf-dist/tex/latex/graphics-def/pdftex.def
 File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
 ))
-\Gin@req@height=\dimen171
-\Gin@req@width=\dimen172
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
-Package: amsmath 2026/05/19 v2.18d AMS math features
+\Gin@req@height=\dimen169
+\Gin@req@width=\dimen170
+) (/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
 \@mathmargin=\skip54
 
 For additional information on amsmath, use the `?' option.
-(C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amstext.sty
 Package: amstext 2024/11/17 v2.01 AMS text
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty
+ (/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsgen.sty
 File: amsgen.sty 1999/11/30 v2.0 generic functions
 \@emptytoks=\toks22
-\ex@=\dimen173
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty
+\ex@=\dimen171
+)) (/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsbsy.sty
 Package: amsbsy 1999/11/29 v1.2d Bold Symbols
-\pmbraise@=\dimen174
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty
+\pmbraise@=\dimen172
+) (/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsopn.sty
 Package: amsopn 2022/04/08 v2.04 operator names
 LaTeX Info: Redefining \operatorname on input line 43.
 )
-\inf@bad=\count304
+\inf@bad=\count303
 LaTeX Info: Redefining \frac on input line 233.
-\uproot@=\count305
-\leftroot@=\count306
+\uproot@=\count304
+\leftroot@=\count305
 LaTeX Info: Redefining \overline on input line 398.
 LaTeX Info: Redefining \colon on input line 409.
-\classnum@=\count307
-\DOTSCASE@=\count308
+\classnum@=\count306
+\DOTSCASE@=\count307
 LaTeX Info: Redefining \ldots on input line 495.
 LaTeX Info: Redefining \dots on input line 498.
 LaTeX Info: Redefining \cdots on input line 619.
@@ -160,119 +160,110 @@ LaTeX Info: Redefining \big on input line 721.
 LaTeX Info: Redefining \Big on input line 722.
 LaTeX Info: Redefining \bigg on input line 723.
 LaTeX Info: Redefining \Bigg on input line 724.
-\big@size=\dimen175
+\big@size=\dimen173
 LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
 LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
-\macc@depth=\count309
+\macc@depth=\count308
 LaTeX Info: Redefining \bmod on input line 904.
 LaTeX Info: Redefining \pmod on input line 909.
 LaTeX Info: Redefining \smash on input line 939.
 LaTeX Info: Redefining \relbar on input line 969.
 LaTeX Info: Redefining \Relbar on input line 970.
-\c@MaxMatrixCols=\count310
+\c@MaxMatrixCols=\count309
 \dotsspace@=\muskip17
-\c@parentequation=\count311
-\dspbrk@lvl=\count312
+\c@parentequation=\count310
+\dspbrk@lvl=\count311
 \tag@help=\toks23
-\row@=\count313
-\column@=\count314
-\maxfields@=\count315
+\row@=\count312
+\column@=\count313
+\maxfields@=\count314
 \andhelp@=\toks24
-\eqnshift@=\dimen176
-\alignsep@=\dimen177
-\tagshift@=\dimen178
-\tagwidth@=\dimen179
-\totwidth@=\dimen180
-\lineht@=\dimen181
+\eqnshift@=\dimen174
+\alignsep@=\dimen175
+\tagshift@=\dimen176
+\tagwidth@=\dimen177
+\totwidth@=\dimen178
+\lineht@=\dimen179
 \@envbody=\toks25
 \multlinegap=\skip55
 \multlinetaggap=\skip56
 \mathdisplay@stack=\toks26
-LaTeX Info: Redefining \[ on input line 2965.
-LaTeX Info: Redefining \] on input line 2966.
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+) (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amssymb.sty
 Package: amssymb 2013/01/14 v3.01 AMS font symbols
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/amsfonts.sty
 Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
 \symAMSa=\mathgroup5
 \symAMSb=\mathgroup6
 LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
 LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
 (Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty
+)) (/usr/share/texlive/texmf-dist/tex/latex/url/url.sty
 \Urlmuskip=\muskip18
 Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/natbib\natbib.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/natbib/natbib.sty
 Package: natbib 2010/09/13 8.31b (PWD, AO)
 \bibhang=\skip57
 \bibsep=\skip58
 LaTeX Info: Redefining \cite on input line 694.
-\c@NAT@ctr=\count316
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
-Package: babel 2026/06/14 v26.9 The multilingual framework for LuaLaTeX, pdfLaTeX and XeLaTeX
-\babel@savecnt=\count317
-LaTeX Encoding Info:    Redeclaring text command \ij (encoding OT1) on input line 2084.
-LaTeX Encoding Info:    Redeclaring text command \IJ (encoding OT1) on input line 2086.
-LaTeX Encoding Info:    Redeclaring text command \ij (encoding T1) on input line 2088.
-LaTeX Encoding Info:    Redeclaring text command \IJ (encoding T1) on input line 2089.
-LaTeX Encoding Info:    Ignoring declaration for text command \ij (encoding ?) on input line 2090.
-LaTeX Encoding Info:    Ignoring declaration for text command \IJ (encoding ?) on input line 2092.
-LaTeX Encoding Info:    Ignoring declaration for text command \SS (encoding ?) on input line 2117.
-\U@D=\dimen182
-\l@unhyphenated=\language79
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+\c@NAT@ctr=\count315
+) (/usr/share/texlive/texmf-dist/tex/generic/babel/babel.sty
+Package: babel 2026/01/18 v26.1 The multilingual framework for LuaLaTeX, pdfLaTeX and XeLaTeX
+\babel@savecnt=\count316
+LaTeX Encoding Info:    Redeclaring text command \ij (encoding OT1) on input line 2078.
+LaTeX Encoding Info:    Redeclaring text command \IJ (encoding OT1) on input line 2080.
+LaTeX Encoding Info:    Redeclaring text command \ij (encoding T1) on input line 2082.
+LaTeX Encoding Info:    Redeclaring text command \IJ (encoding T1) on input line 2083.
+LaTeX Encoding Info:    Ignoring declaration for text command \ij (encoding ?) on input line 2084.
+LaTeX Encoding Info:    Ignoring declaration for text command \IJ (encoding ?) on input line 2086.
+LaTeX Encoding Info:    Ignoring declaration for text command \SS (encoding ?) on input line 2111.
+\U@D=\dimen180
+\l@unhyphenated=\language90
+ (/usr/share/texlive/texmf-dist/tex/generic/babel/txtbabel.def)
 \bbl@readstream=\read2
-\bbl@dirlevel=\count318
-Package babel Info: Configuration files are deprecated, as
-(babel)             they can break document portability.
-(babel)             Reported on input line 4252.
-
-*************************************
-* Local config file bblopts.cfg used
-*
-(C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg
-File: bblopts.cfg 2005/09/08 v0.1 add Arabic and Farsi to "declared" options of babel
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/pt\babel-brazilian.tex) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/en\babel-english.tex)
-Package babel Info: Importing font and identification data for 'brazilian'
-(babel)             from babel-pt-BR.ini. Reported on input line 4380.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/babel-portuges\brazilian.ldf
-Language: portuges 2026/01/24 v1.2u Portuguese support from the babel system
+\bbl@dirlevel=\count317
+ (/usr/share/texlive/texmf-dist/tex/generic/babel/locale/pt/babel-brazilian.tex) (/usr/share/texlive/texmf-dist/tex/generic/babel/locale/en/babel-english.tex)
+Package babel Info: Importing font and identification data for brazilian
+(babel)             from babel-pt-BR.ini. Reported on input line 4330.
+ (/usr/share/texlive/texmf-dist/tex/generic/babel-portuges/brazilian.ldf
+Language: portuges 2021/07/09 v1.2t Portuguese support from the babel system
 Package babel Info: Hyphen rules for 'brazilian' set to \l@portuguese
-(babel)             (\language56). Reported on input line 100.
-Package babel Info: Making " an active character on input line 132.
+(babel)             (\language37). Reported on input line 111.
+Package babel Info: Making " an active character on input line 143.
 )
-Package babel Info: Importing font and identification data for 'english'
-(babel)             from babel-en.ini. Reported on input line 4380.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/babel-english\english.ldf
+Package babel Info: Importing font and identification data for english
+(babel)             from babel-en.ini. Reported on input line 4330.
+ (/usr/share/texlive/texmf-dist/tex/generic/babel-english/english.ldf
 Language: english 2017/06/06 v3.3r English support from the babel system
 Package babel Info: Hyphen rules for 'canadian' set to \l@english
 (babel)             (\language0). Reported on input line 102.
 Package babel Info: Hyphen rules for 'australian' set to \l@ukenglish
-(babel)             (\language73). Reported on input line 105.
+(babel)             (\language87). Reported on input line 105.
 Package babel Info: Hyphen rules for 'newzealand' set to \l@ukenglish
-(babel)             (\language73). Reported on input line 108.
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
+(babel)             (\language87). Reported on input line 108.
+)) (/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/base/inputenc.sty
 Package: inputenc 2024/02/08 v1.3d Input encoding file
 \inpenc@prehook=\toks27
 \inpenc@posthook=\toks28
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/ae\ae.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/ae/ae.sty
 Package: ae 2001/02/12 1.3 Almost European Computer Modern
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
+ (/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
 ))
 LaTeX Font Info:    Trying to load font information for T1+aer on input line 49.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/ae\t1aer.fd
+ (/usr/share/texlive/texmf-dist/tex/latex/ae/t1aer.fd
 File: t1aer.fd 1997/11/16 Font definitions for T1/aer.
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
-File: l3backend-pdftex.def 2026-02-18 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count319
-) (artigo.aux (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/invalid\babel-brazil.tex)
-Package babel Info: Importing data for 'brazil'
+) (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count318
+) (./artigo.aux (/usr/share/texlive/texmf-dist/tex/generic/babel/locale/invalid/babel-brazil.tex)
+Package babel Info: Importing data for brazil
 (babel)             from babel-pt-BR.ini. Reported on input line 13.
 Package babel Info: Hyphen rules for 'brazil' set to \l@portuguese
-(babel)             (\language56). Reported on input line 13.
+(babel)             (\language37). Reported on input line 13.
 )
 \openout1 = `artigo.aux'.
 
@@ -290,36 +281,36 @@ LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 49.
 LaTeX Font Info:    ... okay on input line 49.
 LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 49.
 LaTeX Font Info:    ... okay on input line 49.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+ (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count320
-\scratchdimen=\dimen183
+\scratchcounter=\count319
+\scratchdimen=\dimen181
 \scratchbox=\box60
-\nofMPsegments=\count321
-\nofMParguments=\count322
+\nofMPsegments=\count320
+\nofMParguments=\count321
 \everyMPshowfont=\toks29
-\MPscratchCnt=\count323
-\MPscratchDim=\dimen184
-\MPnumerator=\count324
-\makeMPintoPDFobject=\count325
+\MPscratchCnt=\count322
+\MPscratchDim=\dimen182
+\MPnumerator=\count323
+\makeMPintoPDFobject=\count324
 \everyMPtoPDFconversion=\toks30
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.sty
+ (/usr/share/texlive/texmf-dist/tex/generic/infwarerr/infwarerr.sty
 Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/grfext\grfext.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/grfext/grfext.sty
 Package: grfext 2019/12/03 v1.3 Manage graphics extensions (HO)
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty
+ (/usr/share/texlive/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
 Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty
+)) (/usr/share/texlive/texmf-dist/tex/latex/kvoptions/kvoptions.sty
 Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty
+ (/usr/share/texlive/texmf-dist/tex/generic/ltxcmds/ltxcmds.sty
 Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
-) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty
+) (/usr/share/texlive/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
-)) (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.sty
+)) (/usr/share/texlive/texmf-dist/tex/generic/pdftexcmds/pdftexcmds.sty
 Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO)
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty
+ (/usr/share/texlive/texmf-dist/tex/generic/iftex/iftex.sty
 Package: iftex 2024/12/12 v1.0g TeX engine tests
 )
 Package pdftexcmds Info: \pdf@primitive is available.
@@ -330,83 +321,80 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 Package grfext Info: Graphics extension search list:
 (grfext)             [.pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps]
 (grfext)             \AppendGraphicsExtensions on input line 504.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg
-File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+ (/usr/share/texlive/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
-Package babel Info: Main language set to 'english'.
 LaTeX Font Info:    Calculating math sizes for size <14> on input line 56.
 LaTeX Font Info:    Trying to load font information for U+msa on input line 56.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
 LaTeX Font Info:    Trying to load font information for U+msb on input line 56.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
+ (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-\c@sv@footnote=\count326
+\c@sv@footnote=\count325
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [1{C:/Users/victornp/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}
+ [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}
 
 ]
 LaTeX Font Info:    Trying to load font information for T1+aett on input line 158.
- (C:\Users\victornp\AppData\Local\Programs\MiKTeX\tex/latex/ae\t1aett.fd
+ (/usr/share/texlive/texmf-dist/tex/latex/ae/t1aett.fd
 File: t1aett.fd 1997/11/16 Font definitions for T1/aett.
 )
-<figures/trajetoria_seguida_orig.png, id=15, 440.3652pt x 218.7372pt>
+<figures/trajetoria_seguida_orig.png, id=16, 1239.63126pt x 523.9575pt>
 File: figures/trajetoria_seguida_orig.png Graphic file (type png)
 <use figures/trajetoria_seguida_orig.png>
 Package pdftex.def Info: figures/trajetoria_seguida_orig.png  used on input line 160.
-(pdftex.def)             Requested size: 239.00298pt x 118.71709pt.
+(pdftex.def)             Requested size: 239.00298pt x 101.01602pt.
  [2 <./figures/trajetoria_seguida_orig.png>]
 Overfull \hbox (50.48091pt too wide) in paragraph at lines 181--183
 \T1/aer/m/n/10 Expressando os er-ros no re-fe-ren-cial do robô, $\OML/cmm/m/it/10 z \OT1/cmr/m/n/10 = [](\OML/cmm/m/it/10 R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 ; R[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 ^^R\OT1/cmr/m/n/10 )) \OML/cmm/m/it/10 x$\T1/aer/m/n/10 ,
  []
 
 [3]
-<figures/planta.png, id=29, 201.3924pt x 92.9874pt>
+<figures/planta.png, id=30, 949.5475pt x 523.9575pt>
 File: figures/planta.png Graphic file (type png)
 <use figures/planta.png>
 Package pdftex.def Info: figures/planta.png  used on input line 291.
-(pdftex.def)             Requested size: 239.00298pt x 110.35272pt.
-<figures/verificacao_ganhos.png, id=30, 675.9654pt x 434.8245pt>
+(pdftex.def)             Requested size: 239.00298pt x 131.87648pt.
+<figures/verificacao_ganhos.png, id=31, 491.436pt x 318.2289pt>
 File: figures/verificacao_ganhos.png Graphic file (type png)
 <use figures/verificacao_ganhos.png>
 Package pdftex.def Info: figures/verificacao_ganhos.png  used on input line 315.
-(pdftex.def)             Requested size: 239.00298pt x 153.74341pt.
+(pdftex.def)             Requested size: 239.00298pt x 154.76813pt.
  [4 <./figures/planta.png> <./figures/verificacao_ganhos.png (PNG copy)>]
-<figures/trajetoria_plano.png, id=35, 660.7887pt x 435.5472pt>
+<figures/trajetoria_plano.png, id=36, 479.1501pt x 320.8788pt>
 File: figures/trajetoria_plano.png Graphic file (type png)
 <use figures/trajetoria_plano.png>
 Package pdftex.def Info: figures/trajetoria_plano.png  used on input line 332.
-(pdftex.def)             Requested size: 239.00298pt x 157.53456pt.
-<figures/erro_torque.png, id=36, 661.9932pt x 437.4744pt>
+(pdftex.def)             Requested size: 239.00298pt x 160.0571pt.
+<figures/erro_torque.png, id=37, 478.1865pt x 320.1561pt>
 File: figures/erro_torque.png Graphic file (type png)
 <use figures/erro_torque.png>
 Package pdftex.def Info: figures/erro_torque.png  used on input line 334.
-(pdftex.def)             Requested size: 239.00298pt x 157.94458pt.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [5 <./figures/trajetoria_plano.png (PNG copy)> <./figures/erro_torque.png (PNG copy)>] (artigo.bbl) [6] (artigo.aux)
+(pdftex.def)             Requested size: 239.00298pt x 160.01903pt.
+ [5 <./figures/trajetoria_plano.png (PNG copy)> <./figures/erro_torque.png (PNG copy)>] (./artigo.bbl) [6] (./artigo.aux)
  ***********
-LaTeX2e <2026-06-01>
-L3 programming layer <2026-06-18>
+LaTeX2e <2025-11-01>
+L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 5974 strings out of 467510
- 95812 string characters out of 5407337
- 540540 words of memory out of 5000000
- 35079 multiletter control sequences out of 15000+600000
+ 5961 strings out of 467533
+ 92312 string characters out of 5422138
+ 534854 words of memory out of 5000000
+ 34742 multiletter control sequences out of 15000+600000
  654206 words of font info for 102 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 59i,13n,67p,1316b,613s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmb10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmtt10.pfb><C:/Users/victornp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb>
-Output written on artigo.pdf (6 pages, 857902 bytes).
+ 59i,13n,67p,1261b,612s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmb10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi5.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb>
+Output written on artigo.pdf (6 pages, 645158 bytes).
 PDF statistics:
- 124 PDF objects out of 1000 (max. 8388607)
+ 126 PDF objects out of 1000 (max. 8388607)
+ 72 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  26 words of extra memory for PDF output out of 10000 (max. 10000000)
 
