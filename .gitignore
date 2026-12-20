@@ -2,3 +2,9 @@
 **/slprj
 *.synctex.gz
 *.png
+*.mat
+*.log
+*/hinfcar
+*.fls
+*.out
+*.fbd*
